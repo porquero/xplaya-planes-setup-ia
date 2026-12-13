@@ -4,7 +4,12 @@
     "titulo": "Inventario de carnicería",
     "descripcion": "Productos con categoría, stock en kilos y precio en moneda, más su proveedor. Incluye relación, fórmula, columnas del listado, layout de detalle y módulo de menú.",
     "archivo": "planes/carniceria.json",
-    "etiquetas": ["inventario", "relaciones", "fórmulas", "módulo"],
+    "etiquetas": [
+      "inventario",
+      "relaciones",
+      "fórmulas",
+      "módulo"
+    ],
     "estado": "valida",
     "autoria": "Equipo xPlaya"
   },
@@ -13,8 +18,82 @@
     "titulo": "Sucursales y etiquetas (con un error a propósito)",
     "descripcion": "Un plan que el validador rechaza: la operación op3 usa la tabla del sistema «label». Sirve para ver cómo responde Setup IA y cómo corregirlo (cambia «table» de op3 a «etiqueta»).",
     "archivo": "planes/tabla-del-sistema.json",
-    "etiquetas": ["validación", "ejemplo con error"],
+    "etiquetas": [
+      "validación",
+      "ejemplo con error"
+    ],
     "estado": "con-error",
+    "autoria": "Equipo xPlaya"
+  },
+  {
+    "id": "distribuidora-mayorista",
+    "titulo": "Distribuidora mayorista multi-sucursal",
+    "descripcion": "Productos con precio en moneda, pedidos con líneas, stock que baja al confirmar y vuelve al anular, descuentos sobre 10% que se aprueban con botones, bloqueo al despachar y comprobante en PDF. Incluye tablero con desglose por sucursal.",
+    "archivo": "planes/distribuidora-mayorista.json",
+    "etiquetas": [
+      "distribución",
+      "pedidos",
+      "aprobación con botones",
+      "stock",
+      "informes"
+    ],
+    "estado": "valida",
+    "autoria": "Equipo xPlaya"
+  },
+  {
+    "id": "constructora-obras",
+    "titulo": "Constructora: obras, compras y avance",
+    "descripcion": "Obras con partidas, órdenes de compra que necesitan el visto bueno de otra persona, gasto contra presupuesto, avance físico, cierre de obra que bloquea sus registros y alerta diaria de entregas atrasadas.",
+    "archivo": "planes/constructora-obras.json",
+    "etiquetas": [
+      "construcción",
+      "aprobación por tarea",
+      "reglas programadas",
+      "impresión"
+    ],
+    "estado": "valida",
+    "autoria": "Equipo xPlaya"
+  },
+  {
+    "id": "cooperativa-credito",
+    "titulo": "Cooperativa de ahorro y crédito",
+    "descripcion": "Socios con datos personales y consentimiento sellado, solicitudes que decide un comité con botones, crédito que nace al aprobar, cuota estimada por fórmula, mora diaria automática y tablero de cartera.",
+    "archivo": "planes/cooperativa-credito.json",
+    "etiquetas": [
+      "finanzas",
+      "datos personales",
+      "mora",
+      "relación uno a uno"
+    ],
+    "estado": "valida",
+    "autoria": "Equipo xPlaya"
+  },
+  {
+    "id": "agroexportadora",
+    "titulo": "Agroexportadora con trazabilidad de lotes",
+    "descripcion": "Productores y certificaciones, lotes con descarte y valor en dólares convertido, código de trazabilidad por fórmula, embarques con packing list horizontal y una regla que impide dejar listo un lote con certificación vencida.",
+    "archivo": "planes/agroexportadora.json",
+    "etiquetas": [
+      "agroexportación",
+      "trazabilidad",
+      "multimoneda",
+      "reglas programadas"
+    ],
+    "estado": "valida",
+    "autoria": "Equipo xPlaya"
+  },
+  {
+    "id": "servicios-tecnicos",
+    "titulo": "Servicios técnicos y mantenimiento industrial",
+    "descripcion": "Contratos con vigencia, activos por cliente, órdenes de trabajo con control de plazo (SLA), repuestos que descuentan stock, conformidad del cliente con botones e informe de servicio en PDF.",
+    "archivo": "planes/servicios-tecnicos.json",
+    "etiquetas": [
+      "servicios",
+      "SLA",
+      "repuestos",
+      "informes"
+    ],
+    "estado": "valida",
     "autoria": "Equipo xPlaya"
   }
 ]

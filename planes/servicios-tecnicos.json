@@ -1,0 +1,977 @@
+{
+  "version": 1,
+  "resumen": "Empresa de servicios técnicos y mantenimiento industrial: contratos con vigencia, activos de cada cliente, órdenes de trabajo con control de plazo (SLA), repuestos que descuentan stock, conformidad del cliente con botones e informe de servicio en PDF.",
+  "modulo": {
+    "nombre": "Servicios técnicos",
+    "icono": "tool"
+  },
+  "operaciones": [
+    {
+      "id": "op1",
+      "op": "createEntity",
+      "motivo": "Los contratos de servicio con cada cliente",
+      "args": {
+        "name": "Contrato",
+        "table": "contrato",
+        "label": "Contrato",
+        "labelPlural": "Contratos"
+      }
+    },
+    {
+      "id": "op2",
+      "op": "addField",
+      "motivo": "Hasta cuándo rige el contrato",
+      "args": {
+        "entity": "Contrato",
+        "name": "vigenteHasta",
+        "column": "vigente_hasta",
+        "type": "date",
+        "label": "Vigente hasta"
+      }
+    },
+    {
+      "id": "op3",
+      "op": "addField",
+      "motivo": "Se apaga solo cuando pasa la fecha de vigencia",
+      "args": {
+        "entity": "Contrato",
+        "name": "vigente",
+        "column": "vigente",
+        "type": "bool",
+        "nullable": false,
+        "default": "1",
+        "label": "Vigente"
+      }
+    },
+    {
+      "id": "op4",
+      "op": "createEntity",
+      "motivo": "Los equipos o instalaciones de cada cliente que se mantienen",
+      "args": {
+        "name": "Activo",
+        "table": "activo",
+        "label": "Activo",
+        "labelPlural": "Activos"
+      }
+    },
+    {
+      "id": "op5",
+      "op": "addField",
+      "motivo": "Número de serie del equipo",
+      "args": {
+        "entity": "Activo",
+        "name": "serie",
+        "column": "serie",
+        "type": "string",
+        "label": "N.º de serie"
+      }
+    },
+    {
+      "id": "op6",
+      "op": "addField",
+      "motivo": "Qué tan crítico es el equipo para el cliente",
+      "args": {
+        "entity": "Activo",
+        "name": "criticidad",
+        "column": "criticidad",
+        "type": "enum",
+        "label": "Criticidad"
+      }
+    },
+    {
+      "id": "op7",
+      "op": "addEnumValue",
+      "motivo": "Una falla detiene la operación",
+      "args": {
+        "entity": "Activo",
+        "field": "criticidad",
+        "value": "alta",
+        "label": "Alta"
+      }
+    },
+    {
+      "id": "op8",
+      "op": "addEnumValue",
+      "motivo": "Una falla se puede esperar",
+      "args": {
+        "entity": "Activo",
+        "field": "criticidad",
+        "value": "normal",
+        "label": "Normal"
+      }
+    },
+    {
+      "id": "op9",
+      "op": "createEntity",
+      "motivo": "El inventario de repuestos",
+      "args": {
+        "name": "Repuesto",
+        "table": "repuesto",
+        "label": "Repuesto",
+        "labelPlural": "Repuestos"
+      }
+    },
+    {
+      "id": "op10",
+      "op": "addField",
+      "motivo": "Código del repuesto",
+      "args": {
+        "entity": "Repuesto",
+        "name": "codigo",
+        "column": "codigo",
+        "type": "string",
+        "label": "Código"
+      }
+    },
+    {
+      "id": "op11",
+      "op": "addField",
+      "motivo": "Unidades disponibles; cada uso las descuenta",
+      "args": {
+        "entity": "Repuesto",
+        "name": "stock",
+        "column": "stock",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Stock"
+      }
+    },
+    {
+      "id": "op12",
+      "op": "addField",
+      "motivo": "Costo de cada unidad, en moneda base",
+      "args": {
+        "entity": "Repuesto",
+        "name": "costoUnitario",
+        "column": "costo_unitario",
+        "type": "decimal",
+        "label": "Costo unitario"
+      }
+    },
+    {
+      "id": "op13",
+      "op": "createEntity",
+      "motivo": "Cada servicio que se hace a un activo",
+      "args": {
+        "name": "OrdenTrabajo",
+        "table": "orden_trabajo",
+        "label": "Orden de trabajo",
+        "labelPlural": "Órdenes de trabajo"
+      }
+    },
+    {
+      "id": "op14",
+      "op": "addField",
+      "motivo": "Etapa de la orden",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op15",
+      "op": "addEnumValue",
+      "motivo": "Orden recién creada",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "field": "estado",
+        "value": "abierta",
+        "label": "Abierta"
+      }
+    },
+    {
+      "id": "op16",
+      "op": "addEnumValue",
+      "motivo": "El técnico está trabajando",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "field": "estado",
+        "value": "en_curso",
+        "label": "En curso"
+      }
+    },
+    {
+      "id": "op17",
+      "op": "addEnumValue",
+      "motivo": "Trabajo terminado",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "field": "estado",
+        "value": "cerrada",
+        "label": "Cerrada"
+      }
+    },
+    {
+      "id": "op18",
+      "op": "setFieldRequired",
+      "motivo": "Toda orden parte como abierta",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "abierta"
+      }
+    },
+    {
+      "id": "op19",
+      "op": "addField",
+      "motivo": "Fecha en que se prometió resolver, según el SLA del contrato",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "fechaCompromiso",
+        "column": "fecha_compromiso",
+        "type": "date",
+        "label": "Fecha comprometida"
+      }
+    },
+    {
+      "id": "op20",
+      "op": "addField",
+      "motivo": "La marca la pone la regla diaria cuando se pasa el plazo",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "fueraDeSla",
+        "column": "fuera_de_sla",
+        "type": "bool",
+        "nullable": false,
+        "default": "0",
+        "label": "Fuera de plazo"
+      }
+    },
+    {
+      "id": "op21",
+      "op": "setFieldReadOnly",
+      "motivo": "Nadie la marca a mano",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "field": "fueraDeSla",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op22",
+      "op": "addField",
+      "motivo": "Momento exacto del cierre, puesto por el sistema",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "cerradaEn",
+        "column": "cerrada_en",
+        "type": "datetime",
+        "label": "Cerrada el"
+      }
+    },
+    {
+      "id": "op23",
+      "op": "addField",
+      "motivo": "Si se cerró dentro del plazo comprometido",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "cumplioSla",
+        "column": "cumplio_sla",
+        "type": "bool",
+        "label": "Cumplió el plazo"
+      }
+    },
+    {
+      "id": "op24",
+      "op": "addField",
+      "motivo": "Qué se encontró y qué se hizo",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "diagnostico",
+        "column": "diagnostico",
+        "type": "text",
+        "label": "Diagnóstico y trabajo realizado"
+      }
+    },
+    {
+      "id": "op25",
+      "op": "addField",
+      "motivo": "Costo de los repuestos usados, en moneda base",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "costoRepuestos",
+        "column": "costo_repuestos",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Costo de repuestos"
+      }
+    },
+    {
+      "id": "op26",
+      "op": "addField",
+      "motivo": "El cliente se queda conforme o deja observaciones",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "conformidad",
+        "column": "conformidad",
+        "type": "actions",
+        "label": "Conformidad del cliente"
+      }
+    },
+    {
+      "id": "op27",
+      "op": "addField",
+      "motivo": "Se marca si el cliente dejó observaciones",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "requiereSeguimiento",
+        "column": "requiere_seguimiento",
+        "type": "bool",
+        "nullable": false,
+        "default": "0",
+        "label": "Requiere seguimiento"
+      }
+    },
+    {
+      "id": "op28",
+      "op": "createEntity",
+      "motivo": "Cada repuesto que se usó en una orden",
+      "args": {
+        "name": "UsoRepuesto",
+        "table": "uso_repuesto",
+        "label": "Uso de repuesto",
+        "labelPlural": "Usos de repuesto"
+      }
+    },
+    {
+      "id": "op29",
+      "op": "addField",
+      "motivo": "Unidades usadas",
+      "args": {
+        "entity": "UsoRepuesto",
+        "name": "cantidad",
+        "column": "cantidad",
+        "type": "decimal",
+        "nullable": false,
+        "default": "1",
+        "label": "Cantidad"
+      }
+    },
+    {
+      "id": "op30",
+      "op": "addField",
+      "motivo": "Costo por unidad al momento del uso",
+      "args": {
+        "entity": "UsoRepuesto",
+        "name": "costoUnitario",
+        "column": "costo_unitario",
+        "type": "decimal",
+        "label": "Costo unitario"
+      }
+    },
+    {
+      "id": "op31",
+      "op": "addField",
+      "motivo": "Cantidad por costo, calculado",
+      "args": {
+        "entity": "UsoRepuesto",
+        "name": "subtotal",
+        "column": "subtotal",
+        "type": "decimal",
+        "label": "Subtotal"
+      }
+    },
+    {
+      "id": "op32",
+      "op": "createRelation",
+      "motivo": "Cada contrato es de un cliente (Account)",
+      "args": {
+        "manyEntity": "Contrato",
+        "oneEntity": "Account",
+        "belongsToName": "cliente",
+        "hasManyName": "contratos",
+        "fkColumn": "cliente_id"
+      }
+    },
+    {
+      "id": "op33",
+      "op": "createRelation",
+      "motivo": "Cada activo es de un cliente (Account)",
+      "args": {
+        "manyEntity": "Activo",
+        "oneEntity": "Account",
+        "belongsToName": "cliente",
+        "hasManyName": "activos",
+        "fkColumn": "cliente_id"
+      }
+    },
+    {
+      "id": "op34",
+      "op": "createRelation",
+      "motivo": "Cada orden se hace sobre un activo",
+      "args": {
+        "manyEntity": "OrdenTrabajo",
+        "oneEntity": "Activo",
+        "belongsToName": "activo",
+        "hasManyName": "ordenes",
+        "fkColumn": "activo_id"
+      }
+    },
+    {
+      "id": "op35",
+      "op": "createRelation",
+      "motivo": "Cada orden se atiende bajo un contrato",
+      "args": {
+        "manyEntity": "OrdenTrabajo",
+        "oneEntity": "Contrato",
+        "belongsToName": "contrato",
+        "hasManyName": "ordenes",
+        "fkColumn": "contrato_id"
+      }
+    },
+    {
+      "id": "op36",
+      "op": "createRelation",
+      "motivo": "Los usos de repuesto cuelgan de una orden",
+      "args": {
+        "manyEntity": "UsoRepuesto",
+        "oneEntity": "OrdenTrabajo",
+        "belongsToName": "ordenTrabajo",
+        "hasManyName": "usos",
+        "fkColumn": "orden_trabajo_id"
+      }
+    },
+    {
+      "id": "op37",
+      "op": "createRelation",
+      "motivo": "Cada uso apunta a un repuesto",
+      "args": {
+        "manyEntity": "UsoRepuesto",
+        "oneEntity": "Repuesto",
+        "belongsToName": "repuesto",
+        "hasManyName": "usos",
+        "fkColumn": "repuesto_id"
+      }
+    },
+    {
+      "id": "op38",
+      "op": "setEntityFormula",
+      "motivo": "Sella la hora de cierre una sola vez y calcula si se cumplió el plazo",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "script": "cerradaEn: coalesce(cerradaEn, estado == 'cerrada' ? now() : null)\ncumplioSla: cerradaEn ? (fechaCompromiso ? substr(cerradaEn, 0, 10) <= fechaCompromiso : true) : null"
+      }
+    },
+    {
+      "id": "op39",
+      "op": "setEntityFormula",
+      "motivo": "Congela el costo del repuesto y calcula el subtotal",
+      "args": {
+        "entity": "UsoRepuesto",
+        "script": "costoUnitario: coalesce(costoUnitario, related('repuesto') ? related('repuesto')['costoUnitario'] : null)\nsubtotal: round(coalesce(cantidad, 0) * coalesce(costoUnitario, 0), 2)\nname: related('repuesto') ? related('repuesto')['name'] ~ ' x ' ~ coalesce(cantidad, 0) : null"
+      }
+    },
+    {
+      "id": "op40",
+      "op": "addAutomationRule",
+      "motivo": "Cada mañana apaga la vigencia de los contratos cuya fecha ya pasó",
+      "args": {
+        "entity": "Contrato",
+        "name": "Contrato vencido",
+        "event": "scheduled",
+        "schedule": "0 6 * * *",
+        "repeatPolicy": "once",
+        "executionMode": "eventual",
+        "conditions": [
+          {
+            "field": "vigente",
+            "operator": "equals",
+            "value": true
+          },
+          {
+            "field": "vigenteHasta",
+            "operator": "notEmpty"
+          },
+          {
+            "operator": "formula",
+            "expression": "substr(now(), 0, 10) > vigenteHasta"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "vigente",
+                "value": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op41",
+      "op": "addAutomationRule",
+      "motivo": "No se abre una orden bajo un contrato que ya no está vigente",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Orden exige contrato vigente",
+        "event": "afterCreate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "operator": "formula",
+            "expression": "related('contrato') ? related('contrato')['vigente'] == false : false"
+          }
+        ],
+        "actions": [
+          {
+            "type": "reject",
+            "message": "El contrato de esta orden no está vigente. Renuévalo antes de abrir órdenes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "op42",
+      "op": "addAutomationRule",
+      "motivo": "Cada mañana marca las órdenes sin cerrar cuya fecha comprometida ya pasó",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Orden fuera de plazo",
+        "event": "scheduled",
+        "schedule": "0 7 * * *",
+        "repeatPolicy": "once",
+        "executionMode": "eventual",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "notEquals",
+            "value": "cerrada"
+          },
+          {
+            "field": "fueraDeSla",
+            "operator": "equals",
+            "value": false
+          },
+          {
+            "field": "fechaCompromiso",
+            "operator": "notEmpty"
+          },
+          {
+            "operator": "formula",
+            "expression": "substr(now(), 0, 10) > fechaCompromiso"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "fueraDeSla",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op43",
+      "op": "addAutomationRule",
+      "motivo": "Al cerrar la orden se ofrecen los botones de conformidad",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Cierre: pedir conformidad",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "cerrada"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          },
+          {
+            "field": "conformidad",
+            "operator": "empty"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "answerBy": {
+              "all": true
+            },
+            "set": [
+              {
+                "field": "conformidad",
+                "value": [
+                  "accept",
+                  "reject"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "conformidad.accept.label",
+                "value": "Conforme"
+              },
+              {
+                "field": "conformidad.reject.label",
+                "value": "Con observaciones"
+              },
+              {
+                "field": "conformidad.accept.color",
+                "value": "#2fb344"
+              },
+              {
+                "field": "conformidad.reject.color",
+                "value": "#d63939"
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "conformidad.accept.title",
+                "value": "Registra la respuesta del cliente al servicio"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op44",
+      "op": "addAutomationRule",
+      "motivo": "Si el cliente deja observaciones, la orden queda para seguimiento",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Conformidad con observaciones",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "conformidad",
+            "operator": "changed"
+          },
+          {
+            "operator": "formula",
+            "expression": "chosenAction(conformidad) == 'reject'"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "requiereSeguimiento",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op45",
+      "op": "addAutomationRule",
+      "motivo": "Con la conformidad respondida, la orden ya no se edita ni se borra",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Orden respondida se bloquea",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "conformidad",
+            "operator": "changed"
+          },
+          {
+            "field": "conformidad",
+            "operator": "notEmpty"
+          }
+        ],
+        "actions": [
+          {
+            "type": "lockRecord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op46",
+      "op": "addAutomationRule",
+      "motivo": "Cada repuesto usado baja el stock y suma al costo de la orden",
+      "args": {
+        "entity": "UsoRepuesto",
+        "name": "Uso de repuesto descuenta stock",
+        "event": "afterCreate",
+        "executionMode": "atomic",
+        "conditions": [],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "repuesto",
+            "field": "stock",
+            "by": "-cantidad"
+          },
+          {
+            "type": "adjustField",
+            "relation": "ordenTrabajo",
+            "field": "costoRepuestos",
+            "by": "subtotal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op47",
+      "op": "addAutomationRule",
+      "motivo": "Un uso borrado devuelve el stock y resta su costo",
+      "args": {
+        "entity": "UsoRepuesto",
+        "name": "Uso borrado devuelve stock",
+        "event": "afterDelete",
+        "executionMode": "atomic",
+        "conditions": [],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "repuesto",
+            "field": "stock",
+            "by": "cantidad"
+          },
+          {
+            "type": "adjustField",
+            "relation": "ordenTrabajo",
+            "field": "costoRepuestos",
+            "by": "-subtotal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op48",
+      "op": "setFieldDependencies",
+      "motivo": "Para cerrar hace falta el diagnóstico, y una orden cerrada no admite más cambios de plazo ni de repuestos",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "rules": [
+          {
+            "field": "diagnostico",
+            "effect": "required",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "cerrada"
+            ]
+          },
+          {
+            "field": "fechaCompromiso",
+            "effect": "readonly",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "cerrada"
+            ]
+          },
+          {
+            "field": "usos",
+            "effect": "readonly",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "cerrada"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op49",
+      "op": "definePrintTemplate",
+      "motivo": "Informe de servicio que se entrega al cliente",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Informe de servicio",
+        "paperSize": "A4",
+        "orientation": "portrait",
+        "header": "<h2>Informe de servicio {{ registro.name }}</h2><p>Cliente: {{ registro.activo.cliente.name|default('—') }}</p>",
+        "body": "<p><strong>Equipo:</strong> {{ registro.activo.name|default('—') }} · serie {{ registro.activo.serie|default('—') }}</p><p><strong>Contrato:</strong> {{ registro.contrato.name|default('—') }}</p><p><strong>Cerrada el:</strong> {{ registro.cerradaEn|fechaHora('d-m-Y H:i') }} · {% if registro.cumplioSla %}Dentro del plazo comprometido{% else %}Fuera del plazo comprometido{% endif %}</p><h3>Trabajo realizado</h3><p>{{ registro.diagnostico|default('—') }}</p><h3>Repuestos usados</h3><table width=\"100%\" border=\"1\" cellspacing=\"0\" cellpadding=\"4\"><tr><th align=\"left\">Repuesto</th><th align=\"right\">Cantidad</th><th align=\"right\">Subtotal</th></tr>{% for u in registro.usos %}<tr><td>{{ u.repuesto.name }}</td><td align=\"right\">{{ u.cantidad|number(2) }}</td><td align=\"right\">{{ u.subtotal|money(0, '$') }}</td></tr>{% endfor %}</table><p><strong>Costo de repuestos: {{ registro.costoRepuestos|money(0, '$') }}</strong></p>",
+        "footer": "Técnico: {{ sistema.usuario }} · Página <span class=\"xp-page-number\"></span> de <span class=\"xp-page-count\"></span>",
+        "fileName": "informe-{{ registro.name }}"
+      }
+    },
+    {
+      "id": "op50",
+      "op": "defineReport",
+      "motivo": "Cuántas órdenes hay en cada etapa",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Servicios: órdenes por estado",
+        "chart": "pie",
+        "measures": [
+          {
+            "alias": "ordenes",
+            "function": "count"
+          }
+        ],
+        "groupBy": "estado"
+      }
+    },
+    {
+      "id": "op51",
+      "op": "defineReport",
+      "motivo": "Porcentaje de órdenes cerradas dentro del plazo, mes a mes",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Servicios: cumplimiento del plazo",
+        "chart": "line",
+        "measures": [
+          {
+            "alias": "cumplimiento",
+            "function": "ratio",
+            "filters": {
+              "cumplioSla": true
+            },
+            "denominatorFilters": {
+              "estado": "cerrada"
+            }
+          }
+        ],
+        "groupBy": "createdAt",
+        "groupGranularity": "month",
+        "format": "percent"
+      }
+    },
+    {
+      "id": "op52",
+      "op": "defineReport",
+      "motivo": "Cuántas órdenes están fuera de plazo hoy",
+      "args": {
+        "entity": "OrdenTrabajo",
+        "name": "Servicios: órdenes fuera de plazo",
+        "chart": "kpi",
+        "measures": [
+          {
+            "alias": "fuera",
+            "function": "count"
+          }
+        ],
+        "filters": {
+          "fueraDeSla": true
+        }
+      }
+    },
+    {
+      "id": "op53",
+      "op": "defineDashboard",
+      "motivo": "Vista de operación del servicio técnico",
+      "args": {
+        "name": "Servicios: operación",
+        "panels": [
+          {
+            "report": "Servicios: órdenes fuera de plazo",
+            "width": 3
+          },
+          {
+            "report": "Servicios: órdenes por estado",
+            "width": 4
+          },
+          {
+            "report": "Servicios: cumplimiento del plazo",
+            "width": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "op54",
+      "op": "placeReport",
+      "motivo": "Dentro de cada contrato, su cumplimiento del plazo",
+      "args": {
+        "report": "Servicios: cumplimiento del plazo",
+        "entity": "Contrato",
+        "destination": "rightOfDetail"
+      }
+    },
+    {
+      "id": "op55",
+      "op": "placeReport",
+      "motivo": "Dentro de cada activo, sus órdenes por estado",
+      "args": {
+        "report": "Servicios: órdenes por estado",
+        "entity": "Activo",
+        "destination": "rightOfDetail"
+      }
+    },
+    {
+      "id": "op56",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Contrato dentro del menú del módulo",
+      "args": {
+        "entity": "Contrato"
+      }
+    },
+    {
+      "id": "op57",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Activo dentro del menú del módulo",
+      "args": {
+        "entity": "Activo"
+      }
+    },
+    {
+      "id": "op58",
+      "op": "addEntityToModule",
+      "motivo": "Dejar OrdenTrabajo dentro del menú del módulo",
+      "args": {
+        "entity": "OrdenTrabajo"
+      }
+    },
+    {
+      "id": "op59",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Repuesto dentro del menú del módulo",
+      "args": {
+        "entity": "Repuesto"
+      }
+    }
+  ],
+  "supuestos": [
+    "Los clientes son registros de Account y los técnicos son usuarios del sistema (usuario asignado de la orden).",
+    "La fecha comprometida de cada orden se escribe a mano según el SLA del contrato; el sistema controla que se cumpla, no la calcula.",
+    "Las reglas de contrato vencido y de órdenes fuera de plazo corren cada mañana (06:00 y 07:00) y requieren que el programador de reglas esté activo en el servidor.",
+    "La conformidad del cliente la registra con los botones cualquier persona que pueda leer la orden (normalmente el técnico); una vez respondida, la orden se bloquea.",
+    "El stock de los repuestos se carga y se repone a mano; los usos solo lo descuentan.",
+    "El tablero lo ve solo el administrador; después se asigna a los roles que corresponda."
+  ],
+  "noSoportado": [
+    {
+      "requerimiento": "Calcular la fecha límite del SLA sumando horas a la apertura",
+      "alternativa": "Escribir la fecha comprometida al abrir la orden; el sistema marca las que la superan."
+    },
+    {
+      "requerimiento": "Agenda de visitas en calendario y vista Kanban de órdenes",
+      "alternativa": "Listado de órdenes filtrado por estado y ordenado por fecha comprometida."
+    },
+    {
+      "requerimiento": "Avisar al técnico o al cliente por correo o WhatsApp",
+      "alternativa": "La orden aparece marcada como fuera de plazo en el tablero y en el listado."
+    },
+    {
+      "requerimiento": "Reponer stock automáticamente cuando baja del mínimo",
+      "alternativa": "Ordenar el listado de repuestos por stock y reponer a mano."
+    },
+    {
+      "requerimiento": "Adjuntar fotos y firma del cliente a la orden",
+      "alternativa": "Campo de tipo enlace con la dirección de la carpeta en la nube."
+    }
+  ]
+}

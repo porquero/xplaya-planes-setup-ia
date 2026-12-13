@@ -1,0 +1,942 @@
+{
+  "version": 1,
+  "resumen": "Constructora con varias obras: partidas, órdenes de compra con visto bueno de otra persona, avance físico, gasto contra presupuesto, cierre de obra que bloquea sus registros y alerta diaria de entregas atrasadas.",
+  "modulo": {
+    "nombre": "Obras y compras",
+    "icono": "building"
+  },
+  "operaciones": [
+    {
+      "id": "op1",
+      "op": "createEntity",
+      "motivo": "Cada obra en ejecución o por ejecutar",
+      "args": {
+        "name": "Obra",
+        "table": "obra",
+        "label": "Obra",
+        "labelPlural": "Obras"
+      }
+    },
+    {
+      "id": "op2",
+      "op": "addField",
+      "motivo": "Etapa en que está la obra",
+      "args": {
+        "entity": "Obra",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op3",
+      "op": "addEnumValue",
+      "motivo": "Obra aún sin iniciar",
+      "args": {
+        "entity": "Obra",
+        "field": "estado",
+        "value": "planificada",
+        "label": "Planificada"
+      }
+    },
+    {
+      "id": "op4",
+      "op": "addEnumValue",
+      "motivo": "Obra en marcha: admite compras",
+      "args": {
+        "entity": "Obra",
+        "field": "estado",
+        "value": "en_ejecucion",
+        "label": "En ejecución"
+      }
+    },
+    {
+      "id": "op5",
+      "op": "addEnumValue",
+      "motivo": "Obra terminada: se bloquea",
+      "args": {
+        "entity": "Obra",
+        "field": "estado",
+        "value": "cerrada",
+        "label": "Cerrada"
+      }
+    },
+    {
+      "id": "op6",
+      "op": "setFieldRequired",
+      "motivo": "Toda obra nace como planificada",
+      "args": {
+        "entity": "Obra",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "planificada"
+      }
+    },
+    {
+      "id": "op7",
+      "op": "addCurrencyField",
+      "motivo": "Presupuesto de la obra en su moneda y en la moneda base",
+      "args": {
+        "entity": "Obra",
+        "baseName": "presupuesto",
+        "baseColumn": "presupuesto",
+        "label": "Presupuesto"
+      }
+    },
+    {
+      "id": "op8",
+      "op": "addField",
+      "motivo": "Lo comprado y recibido hasta hoy, en moneda base",
+      "args": {
+        "entity": "Obra",
+        "name": "gastado",
+        "column": "gastado",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Gastado"
+      }
+    },
+    {
+      "id": "op9",
+      "op": "setFieldReadOnly",
+      "motivo": "Lo mueven las órdenes recibidas, no la persona",
+      "args": {
+        "entity": "Obra",
+        "field": "gastado",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op10",
+      "op": "addField",
+      "motivo": "Porcentaje acumulado de avance físico",
+      "args": {
+        "entity": "Obra",
+        "name": "avanceFisico",
+        "column": "avance_fisico",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Avance físico (%)"
+      }
+    },
+    {
+      "id": "op11",
+      "op": "setFieldReadOnly",
+      "motivo": "Lo suman los avances registrados",
+      "args": {
+        "entity": "Obra",
+        "field": "avanceFisico",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op12",
+      "op": "addField",
+      "motivo": "Cuándo se cerró la obra",
+      "args": {
+        "entity": "Obra",
+        "name": "fechaCierre",
+        "column": "fecha_cierre",
+        "type": "date",
+        "label": "Fecha de cierre"
+      }
+    },
+    {
+      "id": "op13",
+      "op": "createEntity",
+      "motivo": "Los rubros del presupuesto de una obra",
+      "args": {
+        "name": "Partida",
+        "table": "partida",
+        "label": "Partida",
+        "labelPlural": "Partidas"
+      }
+    },
+    {
+      "id": "op14",
+      "op": "addField",
+      "motivo": "Monto presupuestado para la partida, en moneda base",
+      "args": {
+        "entity": "Partida",
+        "name": "presupuestoPartida",
+        "column": "presupuesto_partida",
+        "type": "decimal",
+        "label": "Presupuesto de la partida"
+      }
+    },
+    {
+      "id": "op15",
+      "op": "createEntity",
+      "motivo": "Cada compra de materiales o servicios para una obra",
+      "args": {
+        "name": "OrdenCompra",
+        "table": "orden_compra",
+        "label": "Orden de compra",
+        "labelPlural": "Órdenes de compra"
+      }
+    },
+    {
+      "id": "op16",
+      "op": "addField",
+      "motivo": "En qué punto está la compra",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op17",
+      "op": "addEnumValue",
+      "motivo": "Orden en preparación",
+      "args": {
+        "entity": "OrdenCompra",
+        "field": "estado",
+        "value": "borrador",
+        "label": "Borrador"
+      }
+    },
+    {
+      "id": "op18",
+      "op": "addEnumValue",
+      "motivo": "Orden con visto bueno de quien aprueba",
+      "args": {
+        "entity": "OrdenCompra",
+        "field": "estado",
+        "value": "aprobada",
+        "label": "Aprobada"
+      }
+    },
+    {
+      "id": "op19",
+      "op": "addEnumValue",
+      "motivo": "Materiales o servicios ya recibidos",
+      "args": {
+        "entity": "OrdenCompra",
+        "field": "estado",
+        "value": "recibida",
+        "label": "Recibida"
+      }
+    },
+    {
+      "id": "op20",
+      "op": "addEnumValue",
+      "motivo": "Orden anulada",
+      "args": {
+        "entity": "OrdenCompra",
+        "field": "estado",
+        "value": "anulada",
+        "label": "Anulada"
+      }
+    },
+    {
+      "id": "op21",
+      "op": "setFieldRequired",
+      "motivo": "Toda orden parte como borrador",
+      "args": {
+        "entity": "OrdenCompra",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "borrador"
+      }
+    },
+    {
+      "id": "op22",
+      "op": "addCurrencyField",
+      "motivo": "Monto de la orden en su moneda y en la moneda base",
+      "args": {
+        "entity": "OrdenCompra",
+        "baseName": "monto",
+        "baseColumn": "monto",
+        "label": "Monto"
+      }
+    },
+    {
+      "id": "op23",
+      "op": "addField",
+      "motivo": "Fecha comprometida de entrega",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "fechaEntrega",
+        "column": "fecha_entrega",
+        "type": "date",
+        "label": "Fecha de entrega"
+      }
+    },
+    {
+      "id": "op24",
+      "op": "addField",
+      "motivo": "Folio de la factura o guía del proveedor",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "numeroFactura",
+        "column": "numero_factura",
+        "type": "string",
+        "label": "N.º de factura"
+      }
+    },
+    {
+      "id": "op25",
+      "op": "addField",
+      "motivo": "Se marca sola cuando pasa la fecha de entrega",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "atrasada",
+        "column": "atrasada",
+        "type": "bool",
+        "nullable": false,
+        "default": "0",
+        "label": "Entrega atrasada"
+      }
+    },
+    {
+      "id": "op26",
+      "op": "setFieldReadOnly",
+      "motivo": "La marca la pone la regla diaria",
+      "args": {
+        "entity": "OrdenCompra",
+        "field": "atrasada",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op27",
+      "op": "createEntity",
+      "motivo": "Cada reporte de avance físico de una obra",
+      "args": {
+        "name": "Avance",
+        "table": "avance",
+        "label": "Avance",
+        "labelPlural": "Avances"
+      }
+    },
+    {
+      "id": "op28",
+      "op": "addField",
+      "motivo": "Día del reporte",
+      "args": {
+        "entity": "Avance",
+        "name": "fecha",
+        "column": "fecha",
+        "type": "date",
+        "label": "Fecha"
+      }
+    },
+    {
+      "id": "op29",
+      "op": "addField",
+      "motivo": "Porcentaje que se avanzó en este reporte",
+      "args": {
+        "entity": "Avance",
+        "name": "porcentaje",
+        "column": "porcentaje",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Avance del período (%)"
+      }
+    },
+    {
+      "id": "op30",
+      "op": "createRelation",
+      "motivo": "Cada partida pertenece a una obra",
+      "args": {
+        "manyEntity": "Partida",
+        "oneEntity": "Obra",
+        "belongsToName": "obra",
+        "hasManyName": "partidas",
+        "fkColumn": "obra_id"
+      }
+    },
+    {
+      "id": "op31",
+      "op": "createRelation",
+      "motivo": "Cada orden de compra es para una obra",
+      "args": {
+        "manyEntity": "OrdenCompra",
+        "oneEntity": "Obra",
+        "belongsToName": "obra",
+        "hasManyName": "ordenes",
+        "fkColumn": "obra_id"
+      }
+    },
+    {
+      "id": "op32",
+      "op": "createRelation",
+      "motivo": "Cada orden se carga a una partida",
+      "args": {
+        "manyEntity": "OrdenCompra",
+        "oneEntity": "Partida",
+        "belongsToName": "partida",
+        "hasManyName": "ordenes",
+        "fkColumn": "partida_id"
+      }
+    },
+    {
+      "id": "op33",
+      "op": "createRelation",
+      "motivo": "Cada orden la atiende un proveedor (Account)",
+      "args": {
+        "manyEntity": "OrdenCompra",
+        "oneEntity": "Account",
+        "belongsToName": "proveedor",
+        "hasManyName": "ordenesCompra",
+        "fkColumn": "proveedor_id"
+      }
+    },
+    {
+      "id": "op34",
+      "op": "createRelation",
+      "motivo": "Cada avance es de una obra",
+      "args": {
+        "manyEntity": "Avance",
+        "oneEntity": "Obra",
+        "belongsToName": "obra",
+        "hasManyName": "avances",
+        "fkColumn": "obra_id"
+      }
+    },
+    {
+      "id": "op35",
+      "op": "setFieldDefaultExpression",
+      "motivo": "La orden nueva parte con la obra activa de quien la registra",
+      "args": {
+        "entity": "OrdenCompra",
+        "field": "obraId",
+        "expression": "lookup('Obra', {assignedUserId: currentUser(), estado: 'en_ejecucion'})"
+      }
+    },
+    {
+      "id": "op36",
+      "op": "addAutomationRule",
+      "motivo": "Marcar una orden como aprobada abre una tarea para otra persona y deja la orden en espera",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "Orden: pedir visto bueno",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "aprobada"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          },
+          {
+            "operator": "formula",
+            "expression": "lookup('Task', {caseCode: 'aprobar_oc', parentId: id, response: 'approve'}, 'id') == null"
+          }
+        ],
+        "actions": [
+          {
+            "type": "createRecord",
+            "entity": "Task",
+            "uniqueBy": [
+              "caseCode",
+              "parentId"
+            ],
+            "uniqueWhileEmpty": [
+              "response"
+            ],
+            "set": [
+              {
+                "field": "name",
+                "value": "Aprobar orden de compra"
+              },
+              {
+                "field": "caseCode",
+                "value": "aprobar_oc"
+              },
+              {
+                "field": "actions",
+                "value": [
+                  "approve",
+                  "reject"
+                ]
+              },
+              {
+                "field": "parentType",
+                "value": "OrdenCompra"
+              },
+              {
+                "field": "parentId",
+                "formula": "id"
+              },
+              {
+                "field": "assignedUserId",
+                "formula": "lookup('Parameter', {code: 'aprobador_compras'}, 'value')"
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "estado",
+                "formula": "previous('estado')"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op37",
+      "op": "addAutomationRule",
+      "motivo": "Si quien aprueba pulsa Aprobar, la orden queda aprobada",
+      "args": {
+        "entity": "Task",
+        "name": "Orden: aplicar el visto bueno",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "response",
+            "operator": "changed"
+          },
+          {
+            "field": "response",
+            "operator": "equals",
+            "value": "approve"
+          },
+          {
+            "field": "caseCode",
+            "operator": "equals",
+            "value": "aprobar_oc"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "relation": "parent",
+            "entity": "OrdenCompra",
+            "set": [
+              {
+                "field": "estado",
+                "value": "aprobada"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op38",
+      "op": "addAutomationRule",
+      "motivo": "Al recibir una orden, su monto pasa al gasto de la obra",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "Orden recibida suma al gasto",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "recibida"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          }
+        ],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "obra",
+            "field": "gastado",
+            "by": "coalesce(montoConvertido, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op39",
+      "op": "addAutomationRule",
+      "motivo": "Cada reporte de avance suma su porcentaje al avance de la obra",
+      "args": {
+        "entity": "Avance",
+        "name": "Avance suma al avance físico",
+        "event": "afterCreate",
+        "executionMode": "atomic",
+        "conditions": [],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "obra",
+            "field": "avanceFisico",
+            "by": "porcentaje"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op40",
+      "op": "addAutomationRule",
+      "motivo": "Una obra cerrada deja de aceptar cambios, ella y todo lo que cuelga de ella",
+      "args": {
+        "entity": "Obra",
+        "name": "Obra cerrada se bloquea",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "cerrada"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          }
+        ],
+        "actions": [
+          {
+            "type": "lockRecord"
+          },
+          {
+            "type": "lockRecord",
+            "relation": "partidas"
+          },
+          {
+            "type": "lockRecord",
+            "relation": "ordenes"
+          },
+          {
+            "type": "lockRecord",
+            "relation": "avances"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op41",
+      "op": "addAutomationRule",
+      "motivo": "Cada mañana marca las órdenes aprobadas cuya fecha de entrega ya pasó",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "Marcar entrega atrasada",
+        "event": "scheduled",
+        "schedule": "0 8 * * *",
+        "repeatPolicy": "once",
+        "executionMode": "eventual",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "aprobada"
+          },
+          {
+            "field": "fechaEntrega",
+            "operator": "notEmpty"
+          },
+          {
+            "operator": "formula",
+            "expression": "substr(now(), 0, 10) > fechaEntrega"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "atrasada",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op42",
+      "op": "setFieldDependencies",
+      "motivo": "La fecha de cierre aparece y es obligatoria solo al cerrar la obra",
+      "args": {
+        "entity": "Obra",
+        "rules": [
+          {
+            "field": "fechaCierre",
+            "effect": "visible",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "cerrada"
+            ]
+          },
+          {
+            "field": "fechaCierre",
+            "effect": "required",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "cerrada"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op43",
+      "op": "setFieldDependencies",
+      "motivo": "Para dar una orden por recibida hace falta el folio de la factura",
+      "args": {
+        "entity": "OrdenCompra",
+        "rules": [
+          {
+            "field": "numeroFactura",
+            "effect": "required",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "recibida"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op44",
+      "op": "definePrintTemplate",
+      "motivo": "La orden de compra que se entrega al proveedor",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "Orden de compra",
+        "paperSize": "Letter",
+        "orientation": "portrait",
+        "header": "<h2>Orden de compra {{ registro.name }}</h2><p>Obra: {{ registro.obra.name|default('—') }}</p>",
+        "body": "<p><strong>Proveedor:</strong> {{ registro.proveedor.name|default('—') }}</p><p><strong>Partida:</strong> {{ registro.partida.name|default('—') }}</p><p><strong>Entrega comprometida:</strong> {{ registro.fechaEntrega|fecha('d-m-Y') }}</p><p><strong>Detalle:</strong> {{ registro.detail|default('—') }}</p><p><strong>Monto:</strong> {{ registro.montoConvertido|money(0, '$') }}</p><p>Son: {{ registro.montoConvertido|enPalabras('peso', 'pesos') }}</p><br><br><table width=\"100%\"><tr><td align=\"center\">______________________<br>Aprobó</td><td align=\"center\">______________________<br>Recibe el proveedor</td></tr></table>",
+        "footer": "Emitida el {{ sistema.ahora|fechaHora('d-m-Y H:i') }} · Página <span class=\"xp-page-number\"></span> de <span class=\"xp-page-count\"></span>",
+        "fileName": "orden-compra-{{ registro.name }}"
+      }
+    },
+    {
+      "id": "op45",
+      "op": "defineReport",
+      "motivo": "Lo comprado por obra, con desglose por partida",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "Constructora: compras por obra",
+        "chart": "bar",
+        "measures": [
+          {
+            "alias": "compras",
+            "function": "sum",
+            "field": "montoConvertido"
+          }
+        ],
+        "groupBy": "obraId",
+        "filters": {
+          "estado": [
+            "aprobada",
+            "recibida"
+          ]
+        },
+        "format": "currency",
+        "levels": [
+          {
+            "field": "partidaId"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op46",
+      "op": "defineReport",
+      "motivo": "Lo comprado por partida; sirve dentro de la ficha de una obra",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "Constructora: compras por partida",
+        "chart": "pie",
+        "measures": [
+          {
+            "alias": "compras",
+            "function": "sum",
+            "field": "montoConvertido"
+          }
+        ],
+        "groupBy": "partidaId",
+        "filters": {
+          "estado": [
+            "aprobada",
+            "recibida"
+          ]
+        },
+        "format": "currency"
+      }
+    },
+    {
+      "id": "op47",
+      "op": "defineReport",
+      "motivo": "Presupuesto contra gasto de cada obra",
+      "args": {
+        "entity": "Obra",
+        "name": "Constructora: presupuesto contra gasto",
+        "chart": "bar",
+        "measures": [
+          {
+            "alias": "presupuesto",
+            "function": "sum",
+            "field": "presupuestoConvertido"
+          },
+          {
+            "alias": "gastado",
+            "function": "sum",
+            "field": "gastado"
+          }
+        ],
+        "groupBy": "name",
+        "format": "currency"
+      }
+    },
+    {
+      "id": "op48",
+      "op": "defineReport",
+      "motivo": "Cuántas órdenes llevan la entrega atrasada",
+      "args": {
+        "entity": "OrdenCompra",
+        "name": "Constructora: entregas atrasadas",
+        "chart": "kpi",
+        "measures": [
+          {
+            "alias": "atrasadas",
+            "function": "count"
+          }
+        ],
+        "filters": {
+          "atrasada": true
+        }
+      }
+    },
+    {
+      "id": "op49",
+      "op": "defineDashboard",
+      "motivo": "Vista de gerencia de obras",
+      "args": {
+        "name": "Constructora: gerencia",
+        "panels": [
+          {
+            "report": "Constructora: presupuesto contra gasto",
+            "width": 8
+          },
+          {
+            "report": "Constructora: entregas atrasadas",
+            "width": 4
+          },
+          {
+            "report": "Constructora: compras por obra",
+            "width": 12,
+            "drillDown": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "op50",
+      "op": "placeReport",
+      "motivo": "En la ficha de cada obra, qué partidas concentran las compras",
+      "args": {
+        "report": "Constructora: compras por partida",
+        "entity": "Obra",
+        "destination": "rightOfDetail"
+      }
+    },
+    {
+      "id": "op51",
+      "op": "setListColumns",
+      "motivo": "Qué se ve en el listado de obras",
+      "args": {
+        "entity": "Obra",
+        "columns": [
+          "name",
+          "estado",
+          "presupuestoConvertido",
+          "gastado",
+          "avanceFisico"
+        ]
+      }
+    },
+    {
+      "id": "op52",
+      "op": "setListColumns",
+      "motivo": "Qué se ve en el listado de órdenes",
+      "args": {
+        "entity": "OrdenCompra",
+        "columns": [
+          "name",
+          "obraId",
+          "estado",
+          "montoConvertido",
+          "atrasada"
+        ]
+      }
+    },
+    {
+      "id": "op53",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Obra dentro del menú del módulo",
+      "args": {
+        "entity": "Obra"
+      }
+    },
+    {
+      "id": "op54",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Partida dentro del menú del módulo",
+      "args": {
+        "entity": "Partida"
+      }
+    },
+    {
+      "id": "op55",
+      "op": "addEntityToModule",
+      "motivo": "Dejar OrdenCompra dentro del menú del módulo",
+      "args": {
+        "entity": "OrdenCompra"
+      }
+    },
+    {
+      "id": "op56",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Avance dentro del menú del módulo",
+      "args": {
+        "entity": "Avance"
+      }
+    }
+  ],
+  "supuestos": [
+    "Los proveedores son registros de Account.",
+    "Crear en Parameter el registro aprobador_compras con el id del usuario que da el visto bueno a las órdenes.",
+    "Toda orden pasa por visto bueno antes de quedar aprobada; si hace falta un umbral por monto, se agrega como condición de la regla.",
+    "El presupuesto, el gasto y los montos se llevan en moneda base; cada orden conserva además su moneda original.",
+    "El avance físico es la suma de los avances del período, que el residente registra a mano.",
+    "La regla de entregas atrasadas corre cada mañana a las 08:00 y requiere que el programador de reglas esté activo en el servidor.",
+    "El tablero lo ve solo el administrador; después se asigna a los roles que corresponda."
+  ],
+  "noSoportado": [
+    {
+      "requerimiento": "Carta Gantt y cálculo de ruta crítica",
+      "alternativa": "Listado de partidas ordenado por fecha, con el porcentaje de avance de la obra."
+    },
+    {
+      "requerimiento": "Adjuntar planos, fotos y certificados a la obra",
+      "alternativa": "Campo de tipo enlace con la dirección del documento en la nube de la empresa."
+    },
+    {
+      "requerimiento": "Aviso por correo o WhatsApp al residente cuando una entrega se atrasa",
+      "alternativa": "La orden queda marcada como atrasada y se ve en el tablero."
+    },
+    {
+      "requerimiento": "Recepción parcial de una orden de compra",
+      "alternativa": "Dividir la compra en dos órdenes, una por cada entrega."
+    }
+  ]
+}

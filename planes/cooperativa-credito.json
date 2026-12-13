@@ -1,0 +1,1025 @@
+{
+  "version": 1,
+  "resumen": "Cooperativa de ahorro y crédito: socios con datos personales protegidos y consentimiento sellado, solicitudes que decide un comité con botones, crédito que nace al aprobar, cuotas con mora diaria automática y tablero de cartera.",
+  "modulo": {
+    "nombre": "Crédito y cobranza",
+    "icono": "coin"
+  },
+  "operaciones": [
+    {
+      "id": "op1",
+      "op": "addField",
+      "motivo": "RUT o documento de identidad del socio",
+      "args": {
+        "entity": "Contact",
+        "name": "rut",
+        "column": "rut",
+        "type": "string",
+        "personalData": true,
+        "label": "RUT o documento"
+      }
+    },
+    {
+      "id": "op2",
+      "op": "addField",
+      "motivo": "El socio acepta el tratamiento de sus datos personales",
+      "args": {
+        "entity": "Contact",
+        "name": "aceptaTratamientoDatos",
+        "column": "acepta_tratamiento_datos",
+        "type": "bool",
+        "nullable": false,
+        "default": "0",
+        "label": "Acepta el tratamiento de datos"
+      }
+    },
+    {
+      "id": "op3",
+      "op": "addField",
+      "motivo": "Momento exacto del consentimiento, puesto por el sistema",
+      "args": {
+        "entity": "Contact",
+        "name": "consentimientoEn",
+        "column": "consentimiento_en",
+        "type": "datetime",
+        "label": "Consentimiento registrado el"
+      }
+    },
+    {
+      "id": "op4",
+      "op": "setFieldReadOnly",
+      "motivo": "Nadie escribe a mano la hora del consentimiento",
+      "args": {
+        "entity": "Contact",
+        "field": "consentimientoEn",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op5",
+      "op": "setEntityFormula",
+      "motivo": "Sellar la hora la primera vez que se marca el consentimiento y conservarla después",
+      "args": {
+        "entity": "Contact",
+        "script": "consentimientoEn: coalesce(consentimientoEn, aceptaTratamientoDatos ? now() : null)"
+      }
+    },
+    {
+      "id": "op6",
+      "op": "createEntity",
+      "motivo": "Cada solicitud de crédito de un socio",
+      "args": {
+        "name": "SolicitudCredito",
+        "table": "solicitud_credito",
+        "label": "Solicitud de crédito",
+        "labelPlural": "Solicitudes de crédito"
+      }
+    },
+    {
+      "id": "op7",
+      "op": "addCurrencyField",
+      "motivo": "Monto pedido en su moneda y en la moneda base",
+      "args": {
+        "entity": "SolicitudCredito",
+        "baseName": "monto",
+        "baseColumn": "monto",
+        "label": "Monto solicitado"
+      }
+    },
+    {
+      "id": "op8",
+      "op": "addField",
+      "motivo": "En cuántas cuotas mensuales se paga",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "plazoMeses",
+        "column": "plazo_meses",
+        "type": "int",
+        "label": "Plazo (meses)"
+      }
+    },
+    {
+      "id": "op9",
+      "op": "addField",
+      "motivo": "Tasa de interés mensual en porcentaje",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "tasaMensual",
+        "column": "tasa_mensual",
+        "type": "decimal",
+        "label": "Tasa mensual (%)"
+      }
+    },
+    {
+      "id": "op10",
+      "op": "addField",
+      "motivo": "Cuota mensual estimada con sistema francés",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "valorCuota",
+        "column": "valor_cuota",
+        "type": "decimal",
+        "label": "Cuota estimada"
+      }
+    },
+    {
+      "id": "op11",
+      "op": "setFieldReadOnly",
+      "motivo": "La cuota la calcula la fórmula",
+      "args": {
+        "entity": "SolicitudCredito",
+        "field": "valorCuota",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op12",
+      "op": "addField",
+      "motivo": "Etapa de la solicitud",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op13",
+      "op": "addEnumValue",
+      "motivo": "Recién ingresada por el ejecutivo",
+      "args": {
+        "entity": "SolicitudCredito",
+        "field": "estado",
+        "value": "ingresada",
+        "label": "Ingresada"
+      }
+    },
+    {
+      "id": "op14",
+      "op": "addEnumValue",
+      "motivo": "A la espera de la decisión del comité",
+      "args": {
+        "entity": "SolicitudCredito",
+        "field": "estado",
+        "value": "en_comite",
+        "label": "En comité"
+      }
+    },
+    {
+      "id": "op15",
+      "op": "addEnumValue",
+      "motivo": "El comité la aprobó",
+      "args": {
+        "entity": "SolicitudCredito",
+        "field": "estado",
+        "value": "aprobada",
+        "label": "Aprobada"
+      }
+    },
+    {
+      "id": "op16",
+      "op": "addEnumValue",
+      "motivo": "El comité la rechazó",
+      "args": {
+        "entity": "SolicitudCredito",
+        "field": "estado",
+        "value": "rechazada",
+        "label": "Rechazada"
+      }
+    },
+    {
+      "id": "op17",
+      "op": "setFieldRequired",
+      "motivo": "Toda solicitud parte como ingresada",
+      "args": {
+        "entity": "SolicitudCredito",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "ingresada"
+      }
+    },
+    {
+      "id": "op18",
+      "op": "addField",
+      "motivo": "Por qué el comité rechazó la solicitud",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "motivoRechazo",
+        "column": "motivo_rechazo",
+        "type": "text",
+        "label": "Motivo del rechazo"
+      }
+    },
+    {
+      "id": "op19",
+      "op": "addField",
+      "motivo": "Botones Aprobar / Rechazar para el comité",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "decisionComite",
+        "column": "decision_comite",
+        "type": "actions",
+        "label": "Decisión del comité"
+      }
+    },
+    {
+      "id": "op20",
+      "op": "createEntity",
+      "motivo": "El crédito vigente que nace de una solicitud aprobada",
+      "args": {
+        "name": "Credito",
+        "table": "credito",
+        "label": "Crédito",
+        "labelPlural": "Créditos"
+      }
+    },
+    {
+      "id": "op21",
+      "op": "addField",
+      "motivo": "Lo que el socio aún debe, en moneda base",
+      "args": {
+        "entity": "Credito",
+        "name": "saldoPendiente",
+        "column": "saldo_pendiente",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Saldo pendiente"
+      }
+    },
+    {
+      "id": "op22",
+      "op": "setFieldReadOnly",
+      "motivo": "Lo bajan las cuotas pagadas",
+      "args": {
+        "entity": "Credito",
+        "field": "saldoPendiente",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op23",
+      "op": "addField",
+      "motivo": "Cuántas cuotas llevan atraso",
+      "args": {
+        "entity": "Credito",
+        "name": "cuotasEnMora",
+        "column": "cuotas_en_mora",
+        "type": "int",
+        "nullable": false,
+        "default": "0",
+        "label": "Cuotas en mora"
+      }
+    },
+    {
+      "id": "op24",
+      "op": "setFieldReadOnly",
+      "motivo": "Lo mueve la regla diaria de mora",
+      "args": {
+        "entity": "Credito",
+        "field": "cuotasEnMora",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op25",
+      "op": "addField",
+      "motivo": "Situación del crédito",
+      "args": {
+        "entity": "Credito",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op26",
+      "op": "addEnumValue",
+      "motivo": "Crédito en pago",
+      "args": {
+        "entity": "Credito",
+        "field": "estado",
+        "value": "vigente",
+        "label": "Vigente"
+      }
+    },
+    {
+      "id": "op27",
+      "op": "addEnumValue",
+      "motivo": "Crédito pagado por completo",
+      "args": {
+        "entity": "Credito",
+        "field": "estado",
+        "value": "pagado",
+        "label": "Pagado"
+      }
+    },
+    {
+      "id": "op28",
+      "op": "setFieldRequired",
+      "motivo": "Todo crédito parte como vigente",
+      "args": {
+        "entity": "Credito",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "vigente"
+      }
+    },
+    {
+      "id": "op29",
+      "op": "createEntity",
+      "motivo": "Cada cuota mensual de un crédito",
+      "args": {
+        "name": "Cuota",
+        "table": "cuota",
+        "label": "Cuota",
+        "labelPlural": "Cuotas"
+      }
+    },
+    {
+      "id": "op30",
+      "op": "addField",
+      "motivo": "Número de la cuota dentro del crédito",
+      "args": {
+        "entity": "Cuota",
+        "name": "numero",
+        "column": "numero",
+        "type": "int",
+        "label": "N.º de cuota"
+      }
+    },
+    {
+      "id": "op31",
+      "op": "addField",
+      "motivo": "Fecha en que vence",
+      "args": {
+        "entity": "Cuota",
+        "name": "vencimiento",
+        "column": "vencimiento",
+        "type": "date",
+        "label": "Vencimiento"
+      }
+    },
+    {
+      "id": "op32",
+      "op": "addField",
+      "motivo": "Monto de la cuota, en moneda base",
+      "args": {
+        "entity": "Cuota",
+        "name": "monto",
+        "column": "monto",
+        "type": "decimal",
+        "label": "Monto"
+      }
+    },
+    {
+      "id": "op33",
+      "op": "addField",
+      "motivo": "Si la cuota está al día, pagada o atrasada",
+      "args": {
+        "entity": "Cuota",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op34",
+      "op": "addEnumValue",
+      "motivo": "Aún no vence o no se paga",
+      "args": {
+        "entity": "Cuota",
+        "field": "estado",
+        "value": "pendiente",
+        "label": "Pendiente"
+      }
+    },
+    {
+      "id": "op35",
+      "op": "addEnumValue",
+      "motivo": "Cuota pagada",
+      "args": {
+        "entity": "Cuota",
+        "field": "estado",
+        "value": "pagada",
+        "label": "Pagada"
+      }
+    },
+    {
+      "id": "op36",
+      "op": "addEnumValue",
+      "motivo": "Venció sin pago",
+      "args": {
+        "entity": "Cuota",
+        "field": "estado",
+        "value": "en_mora",
+        "label": "En mora"
+      }
+    },
+    {
+      "id": "op37",
+      "op": "setFieldRequired",
+      "motivo": "Toda cuota parte como pendiente",
+      "args": {
+        "entity": "Cuota",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "pendiente"
+      }
+    },
+    {
+      "id": "op38",
+      "op": "createRelation",
+      "motivo": "Cada solicitud es de un socio",
+      "args": {
+        "manyEntity": "SolicitudCredito",
+        "oneEntity": "Contact",
+        "belongsToName": "socio",
+        "hasManyName": "solicitudes",
+        "fkColumn": "socio_id"
+      }
+    },
+    {
+      "id": "op39",
+      "op": "createRelation",
+      "motivo": "Cada crédito es de un socio",
+      "args": {
+        "manyEntity": "Credito",
+        "oneEntity": "Contact",
+        "belongsToName": "socio",
+        "hasManyName": "creditos",
+        "fkColumn": "socio_id"
+      }
+    },
+    {
+      "id": "op40",
+      "op": "createOneToOneRelation",
+      "motivo": "Una solicitud aprobada da origen a un único crédito",
+      "args": {
+        "manyEntity": "Credito",
+        "oneEntity": "SolicitudCredito",
+        "belongsToName": "solicitud",
+        "hasManyName": "credito",
+        "fkColumn": "solicitud_id"
+      }
+    },
+    {
+      "id": "op41",
+      "op": "createRelation",
+      "motivo": "Las cuotas pertenecen a un crédito",
+      "args": {
+        "manyEntity": "Cuota",
+        "oneEntity": "Credito",
+        "belongsToName": "credito",
+        "hasManyName": "cuotas",
+        "fkColumn": "credito_id"
+      }
+    },
+    {
+      "id": "op42",
+      "op": "setEntityFormula",
+      "motivo": "Conserva la conversión de moneda y calcula la cuota con la fórmula del sistema francés",
+      "args": {
+        "entity": "SolicitudCredito",
+        "script": "montoConvertido: related(\"montoMonedaId\") ? monto * related(\"montoMonedaId\")['tasaConversion'] : null\nvalorCuota: (montoConvertido and plazoMeses) ? (coalesce(tasaMensual, 0) > 0 ? round(montoConvertido * (tasaMensual / 100) / (1 - (1 + tasaMensual / 100) ** (0 - plazoMeses)), 0) : round(montoConvertido / plazoMeses, 0)) : null"
+      }
+    },
+    {
+      "id": "op43",
+      "op": "addAutomationRule",
+      "motivo": "Al pasar a comité, se ofrecen los botones a los miembros del comité",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "Comité: ofrecer decisión",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "en_comite"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          },
+          {
+            "field": "decisionComite",
+            "operator": "empty"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "answerBy": {
+              "usersFormula": "lookup('Parameter', {code: 'miembro_comite'}, 'value')"
+            },
+            "set": [
+              {
+                "field": "decisionComite",
+                "value": [
+                  "accept",
+                  "reject"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "decisionComite.accept.label",
+                "value": "Aprobar"
+              },
+              {
+                "field": "decisionComite.reject.label",
+                "value": "Rechazar"
+              },
+              {
+                "field": "decisionComite.accept.color",
+                "value": "#2fb344"
+              },
+              {
+                "field": "decisionComite.reject.color",
+                "value": "#d63939"
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "decisionComite.accept.title",
+                "formula": "'Cuota estimada: ' ~ valorCuota ~ ' en ' ~ plazoMeses ~ ' meses'"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op44",
+      "op": "addAutomationRule",
+      "motivo": "Si el comité pulsa Aprobar, la solicitud queda aprobada",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "Comité: aprobada",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "decisionComite",
+            "operator": "changed"
+          },
+          {
+            "operator": "formula",
+            "expression": "chosenAction(decisionComite) == 'accept'"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "estado",
+                "value": "aprobada"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op45",
+      "op": "addAutomationRule",
+      "motivo": "Si el comité pulsa Rechazar, la solicitud queda rechazada",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "Comité: rechazada",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "decisionComite",
+            "operator": "changed"
+          },
+          {
+            "operator": "formula",
+            "expression": "chosenAction(decisionComite) == 'reject'"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "estado",
+                "value": "rechazada"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op46",
+      "op": "addAutomationRule",
+      "motivo": "Al aprobarse la solicitud nace el crédito, una sola vez",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "Aprobada: crear el crédito",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "aprobada"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          }
+        ],
+        "actions": [
+          {
+            "type": "createRecord",
+            "entity": "Credito",
+            "uniqueBy": [
+              "solicitudId"
+            ],
+            "set": [
+              {
+                "field": "name",
+                "formula": "'Crédito ' ~ name"
+              },
+              {
+                "field": "socioId",
+                "formula": "socioId"
+              },
+              {
+                "field": "solicitudId",
+                "formula": "id"
+              },
+              {
+                "field": "saldoPendiente",
+                "formula": "coalesce(montoConvertido, 0)"
+              },
+              {
+                "field": "estado",
+                "value": "vigente"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op47",
+      "op": "addAutomationRule",
+      "motivo": "Una solicitud resuelta ya no se edita ni se borra",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "Solicitud resuelta se bloquea",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "changed"
+          },
+          {
+            "operator": "formula",
+            "expression": "estado == 'aprobada' or estado == 'rechazada'"
+          }
+        ],
+        "actions": [
+          {
+            "type": "lockRecord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op48",
+      "op": "addAutomationRule",
+      "motivo": "Cada cuota pagada baja el saldo del crédito",
+      "args": {
+        "entity": "Cuota",
+        "name": "Cuota pagada baja el saldo",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "pagada"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          }
+        ],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "credito",
+            "field": "saldoPendiente",
+            "by": "-coalesce(monto, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op49",
+      "op": "addAutomationRule",
+      "motivo": "Una cuota en mora que se paga deja de contar como atrasada",
+      "args": {
+        "entity": "Cuota",
+        "name": "Cuota en mora pagada",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "pagada"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          },
+          {
+            "field": "estado",
+            "operator": "was",
+            "value": "en_mora"
+          }
+        ],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "credito",
+            "field": "cuotasEnMora",
+            "by": "-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op50",
+      "op": "addAutomationRule",
+      "motivo": "Cada mañana pasa a mora toda cuota pendiente vencida y suma al crédito",
+      "args": {
+        "entity": "Cuota",
+        "name": "Cuota vencida pasa a mora",
+        "event": "scheduled",
+        "schedule": "0 6 * * *",
+        "repeatPolicy": "once",
+        "executionMode": "eventual",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "pendiente"
+          },
+          {
+            "field": "vencimiento",
+            "operator": "notEmpty"
+          },
+          {
+            "operator": "formula",
+            "expression": "substr(now(), 0, 10) > vencimiento"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "estado",
+                "value": "en_mora"
+              }
+            ]
+          },
+          {
+            "type": "adjustField",
+            "relation": "credito",
+            "field": "cuotasEnMora",
+            "by": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op51",
+      "op": "setFieldDependencies",
+      "motivo": "El motivo aparece y es obligatorio al rechazar; las condiciones se congelan al llegar al comité",
+      "args": {
+        "entity": "SolicitudCredito",
+        "rules": [
+          {
+            "field": "motivoRechazo",
+            "effect": "visible",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "rechazada"
+            ]
+          },
+          {
+            "field": "motivoRechazo",
+            "effect": "required",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "rechazada"
+            ]
+          },
+          {
+            "field": "plazoMeses",
+            "effect": "readonly",
+            "whenField": "estado",
+            "operator": "in",
+            "values": [
+              "en_comite",
+              "aprobada",
+              "rechazada"
+            ]
+          },
+          {
+            "field": "tasaMensual",
+            "effect": "readonly",
+            "whenField": "estado",
+            "operator": "in",
+            "values": [
+              "en_comite",
+              "aprobada",
+              "rechazada"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op52",
+      "op": "definePrintTemplate",
+      "motivo": "Carta de resolución que se entrega al socio",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "Carta de resolución",
+        "paperSize": "A4",
+        "orientation": "portrait",
+        "header": "<h2>Resolución de solicitud de crédito</h2><p>Solicitud: {{ registro.name }}</p>",
+        "body": "<p>Estimado(a) {{ registro.socio.firstName }} {{ registro.socio.lastName }} (documento {{ registro.socio.rut|default('—') }}):</p><p>Su solicitud por <strong>{{ registro.montoConvertido|money(0, '$') }}</strong> ({{ registro.montoConvertido|enPalabras('peso', 'pesos') }}) a {{ registro.plazoMeses }} meses, con tasa mensual de {{ registro.tasaMensual|number(2) }}%, quedó en estado <strong>{{ registro.estado }}</strong>.</p>{% if registro.estado == 'Aprobada' %}<p>La cuota mensual estimada es de {{ registro.valorCuota|money(0, '$') }}.</p>{% endif %}{% if registro.estado == 'Rechazada' %}<p>Motivo: {{ registro.motivoRechazo|default('—') }}</p>{% endif %}<p>Emitida el {{ sistema.ahora|fecha('d-m-Y') }}.</p>",
+        "footer": "Página <span class=\"xp-page-number\"></span> de <span class=\"xp-page-count\"></span>",
+        "fileName": "resolucion-{{ registro.name }}"
+      }
+    },
+    {
+      "id": "op53",
+      "op": "defineReport",
+      "motivo": "El saldo total que los socios deben hoy",
+      "args": {
+        "entity": "Credito",
+        "name": "Cooperativa: cartera vigente",
+        "chart": "kpi",
+        "measures": [
+          {
+            "alias": "cartera",
+            "function": "sum",
+            "field": "saldoPendiente"
+          }
+        ],
+        "filters": {
+          "estado": "vigente"
+        },
+        "format": "currency"
+      }
+    },
+    {
+      "id": "op54",
+      "op": "defineReport",
+      "motivo": "Cuántas solicitudes hay en cada etapa",
+      "args": {
+        "entity": "SolicitudCredito",
+        "name": "Cooperativa: solicitudes por estado",
+        "chart": "bar",
+        "measures": [
+          {
+            "alias": "solicitudes",
+            "function": "count"
+          }
+        ],
+        "groupBy": "estado"
+      }
+    },
+    {
+      "id": "op55",
+      "op": "defineReport",
+      "motivo": "Cuotas atrasadas según el mes en que vencieron",
+      "args": {
+        "entity": "Cuota",
+        "name": "Cooperativa: mora por mes",
+        "chart": "bar",
+        "measures": [
+          {
+            "alias": "cuotas",
+            "function": "count"
+          }
+        ],
+        "groupBy": "vencimiento",
+        "groupGranularity": "month",
+        "filters": {
+          "estado": "en_mora"
+        }
+      }
+    },
+    {
+      "id": "op56",
+      "op": "defineDashboard",
+      "motivo": "Vista de cartera para la gerencia",
+      "args": {
+        "name": "Cooperativa: cartera",
+        "panels": [
+          {
+            "report": "Cooperativa: cartera vigente",
+            "width": 4
+          },
+          {
+            "report": "Cooperativa: solicitudes por estado",
+            "width": 8
+          },
+          {
+            "report": "Cooperativa: mora por mes",
+            "width": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "op57",
+      "op": "placeReport",
+      "motivo": "Solicitudes por estado sobre el listado de solicitudes",
+      "args": {
+        "report": "Cooperativa: solicitudes por estado",
+        "entity": "SolicitudCredito",
+        "destination": "aboveList"
+      }
+    },
+    {
+      "id": "op58",
+      "op": "addEntityToModule",
+      "motivo": "Dejar SolicitudCredito dentro del menú del módulo",
+      "args": {
+        "entity": "SolicitudCredito"
+      }
+    },
+    {
+      "id": "op59",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Credito dentro del menú del módulo",
+      "args": {
+        "entity": "Credito"
+      }
+    },
+    {
+      "id": "op60",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Cuota dentro del menú del módulo",
+      "args": {
+        "entity": "Cuota"
+      }
+    }
+  ],
+  "supuestos": [
+    "Los socios son registros de Contact.",
+    "Crear en Parameter el registro miembro_comite con el id del usuario que decide las solicitudes (o la lista de ids).",
+    "Los datos personales del socio (documento, correo, teléfono) quedan marcados como personales; el permiso de privacidad de datos se entrega a mano al rol que corresponda.",
+    "La hora del consentimiento queda sellada por el sistema como constancia simple, sin firma electrónica certificada.",
+    "Las cuotas se registran en el panel del crédito, una por una, usando la cuota estimada de la solicitud.",
+    "La regla de mora corre cada mañana a las 06:00 y requiere que el programador de reglas esté activo en el servidor.",
+    "El monto del crédito se maneja en la moneda base; la solicitud conserva además la moneda original.",
+    "El tablero lo ve solo el administrador; después se asigna a los roles que corresponda."
+  ],
+  "noSoportado": [
+    {
+      "requerimiento": "Generar la tabla de amortización completa al aprobar el crédito",
+      "alternativa": "La solicitud calcula la cuota estimada y las cuotas se cargan en el panel del crédito."
+    },
+    {
+      "requerimiento": "Scoring crediticio y consulta a burós de crédito",
+      "alternativa": "Un campo de texto o enlace con el resultado de la consulta hecha fuera del sistema."
+    },
+    {
+      "requerimiento": "Cobranza automática por correo, WhatsApp o SMS",
+      "alternativa": "La cuota pasa a mora sola y el tablero muestra la mora por mes para llamar a los socios."
+    },
+    {
+      "requerimiento": "Importar pagos desde el archivo del banco",
+      "alternativa": "Marcar cada cuota como pagada a mano; el sistema solo exporta a CSV."
+    }
+  ]
+}
