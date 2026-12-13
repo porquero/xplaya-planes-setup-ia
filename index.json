@@ -1,0 +1,20 @@
+[
+  {
+    "id": "carniceria",
+    "titulo": "Inventario de carnicería",
+    "descripcion": "Productos con categoría, stock en kilos y precio en moneda, más su proveedor. Incluye relación, fórmula, columnas del listado, layout de detalle y módulo de menú.",
+    "archivo": "planes/carniceria.json",
+    "etiquetas": ["inventario", "relaciones", "fórmulas", "módulo"],
+    "estado": "valida",
+    "autoria": "Equipo xPlaya"
+  },
+  {
+    "id": "tabla-del-sistema",
+    "titulo": "Sucursales y etiquetas (con un error a propósito)",
+    "descripcion": "Un plan que el validador rechaza: la operación op3 usa la tabla del sistema «label». Sirve para ver cómo responde Setup IA y cómo corregirlo (cambia «table» de op3 a «etiqueta»).",
+    "archivo": "planes/tabla-del-sistema.json",
+    "etiquetas": ["validación", "ejemplo con error"],
+    "estado": "con-error",
+    "autoria": "Equipo xPlaya"
+  }
+]
