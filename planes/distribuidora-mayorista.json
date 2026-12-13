@@ -1,0 +1,968 @@
+{
+  "version": 1,
+  "resumen": "Distribuidora mayorista con varias sucursales: productos con precio en moneda y stock, pedidos con líneas, descuentos que se aprueban con botones, stock que se mueve solo y comprobante en PDF.",
+  "modulo": {
+    "nombre": "Distribución mayorista",
+    "icono": "truck"
+  },
+  "operaciones": [
+    {
+      "id": "op1",
+      "op": "createEntity",
+      "motivo": "Los locales o bodegas desde donde se vende",
+      "args": {
+        "name": "Sucursal",
+        "table": "sucursal",
+        "label": "Sucursal",
+        "labelPlural": "Sucursales"
+      }
+    },
+    {
+      "id": "op2",
+      "op": "createEntity",
+      "motivo": "El catálogo de productos que se vende",
+      "args": {
+        "name": "Producto",
+        "table": "producto",
+        "label": "Producto",
+        "labelPlural": "Productos"
+      }
+    },
+    {
+      "id": "op3",
+      "op": "addField",
+      "motivo": "Código interno de cada producto",
+      "args": {
+        "entity": "Producto",
+        "name": "sku",
+        "column": "sku",
+        "type": "string",
+        "label": "SKU"
+      }
+    },
+    {
+      "id": "op4",
+      "op": "addField",
+      "motivo": "Para clasificar el catálogo",
+      "args": {
+        "entity": "Producto",
+        "name": "categoria",
+        "column": "categoria",
+        "type": "enum",
+        "label": "Categoría"
+      }
+    },
+    {
+      "id": "op5",
+      "op": "addEnumValue",
+      "motivo": "Primera categoría",
+      "args": {
+        "entity": "Producto",
+        "field": "categoria",
+        "value": "abarrotes",
+        "label": "Abarrotes"
+      }
+    },
+    {
+      "id": "op6",
+      "op": "addEnumValue",
+      "motivo": "Segunda categoría",
+      "args": {
+        "entity": "Producto",
+        "field": "categoria",
+        "value": "bebidas",
+        "label": "Bebidas"
+      }
+    },
+    {
+      "id": "op7",
+      "op": "addEnumValue",
+      "motivo": "Tercera categoría",
+      "args": {
+        "entity": "Producto",
+        "field": "categoria",
+        "value": "limpieza",
+        "label": "Limpieza"
+      }
+    },
+    {
+      "id": "op8",
+      "op": "addField",
+      "motivo": "Existencias actuales; las mueven los pedidos y los movimientos de bodega",
+      "args": {
+        "entity": "Producto",
+        "name": "stock",
+        "column": "stock",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Stock"
+      }
+    },
+    {
+      "id": "op9",
+      "op": "setFieldReadOnly",
+      "motivo": "Nadie edita el stock a mano: lo ajustan las reglas",
+      "args": {
+        "entity": "Producto",
+        "field": "stock",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op10",
+      "op": "addCurrencyField",
+      "motivo": "Precio de lista con su moneda y su valor en la moneda base",
+      "args": {
+        "entity": "Producto",
+        "baseName": "precio",
+        "baseColumn": "precio",
+        "label": "Precio de lista"
+      }
+    },
+    {
+      "id": "op11",
+      "op": "createEntity",
+      "motivo": "Cada venta a un cliente",
+      "args": {
+        "name": "Pedido",
+        "table": "pedido",
+        "label": "Pedido",
+        "labelPlural": "Pedidos"
+      }
+    },
+    {
+      "id": "op12",
+      "op": "addField",
+      "motivo": "En qué etapa está el pedido",
+      "args": {
+        "entity": "Pedido",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op13",
+      "op": "addEnumValue",
+      "motivo": "Pedido en preparación",
+      "args": {
+        "entity": "Pedido",
+        "field": "estado",
+        "value": "borrador",
+        "label": "Borrador"
+      }
+    },
+    {
+      "id": "op14",
+      "op": "addEnumValue",
+      "motivo": "Pedido comprometido: descuenta stock",
+      "args": {
+        "entity": "Pedido",
+        "field": "estado",
+        "value": "confirmado",
+        "label": "Confirmado"
+      }
+    },
+    {
+      "id": "op15",
+      "op": "addEnumValue",
+      "motivo": "Pedido entregado: queda bloqueado",
+      "args": {
+        "entity": "Pedido",
+        "field": "estado",
+        "value": "despachado",
+        "label": "Despachado"
+      }
+    },
+    {
+      "id": "op16",
+      "op": "addEnumValue",
+      "motivo": "Pedido anulado: devuelve el stock",
+      "args": {
+        "entity": "Pedido",
+        "field": "estado",
+        "value": "cancelado",
+        "label": "Cancelado"
+      }
+    },
+    {
+      "id": "op17",
+      "op": "setFieldRequired",
+      "motivo": "Todo pedido parte como borrador",
+      "args": {
+        "entity": "Pedido",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "borrador"
+      }
+    },
+    {
+      "id": "op18",
+      "op": "addField",
+      "motivo": "Descuento general que pide quien vende",
+      "args": {
+        "entity": "Pedido",
+        "name": "descuentoPorcentaje",
+        "column": "descuento_porcentaje",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Descuento (%)"
+      }
+    },
+    {
+      "id": "op19",
+      "op": "addField",
+      "motivo": "Suma de las líneas, antes del descuento",
+      "args": {
+        "entity": "Pedido",
+        "name": "total",
+        "column": "total",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Total"
+      }
+    },
+    {
+      "id": "op20",
+      "op": "setFieldReadOnly",
+      "motivo": "El total lo mantiene una regla, no la persona",
+      "args": {
+        "entity": "Pedido",
+        "field": "total",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op21",
+      "op": "addField",
+      "motivo": "Por qué se anuló el pedido",
+      "args": {
+        "entity": "Pedido",
+        "name": "motivoCancelacion",
+        "column": "motivo_cancelacion",
+        "type": "text",
+        "label": "Motivo de cancelación"
+      }
+    },
+    {
+      "id": "op22",
+      "op": "addField",
+      "motivo": "Botones Aceptar / Rechazar para los descuentos que pasan de 10%",
+      "args": {
+        "entity": "Pedido",
+        "name": "accionesDescuento",
+        "column": "acciones_descuento",
+        "type": "actions",
+        "label": "Aprobación de descuento",
+        "extraColumns": "value,Valor,number"
+      }
+    },
+    {
+      "id": "op23",
+      "op": "createEntity",
+      "motivo": "Cada producto dentro de un pedido",
+      "args": {
+        "name": "LineaPedido",
+        "table": "linea_pedido",
+        "label": "Línea de pedido",
+        "labelPlural": "Líneas de pedido"
+      }
+    },
+    {
+      "id": "op24",
+      "op": "addField",
+      "motivo": "Cuántas unidades se piden",
+      "args": {
+        "entity": "LineaPedido",
+        "name": "cantidad",
+        "column": "cantidad",
+        "type": "decimal",
+        "nullable": false,
+        "default": "1",
+        "label": "Cantidad"
+      }
+    },
+    {
+      "id": "op25",
+      "op": "addField",
+      "motivo": "Precio al momento de armar el pedido; se puede ajustar a mano",
+      "args": {
+        "entity": "LineaPedido",
+        "name": "precioUnitario",
+        "column": "precio_unitario",
+        "type": "decimal",
+        "label": "Precio unitario"
+      }
+    },
+    {
+      "id": "op26",
+      "op": "addField",
+      "motivo": "Cantidad por precio, calculado",
+      "args": {
+        "entity": "LineaPedido",
+        "name": "subtotal",
+        "column": "subtotal",
+        "type": "decimal",
+        "label": "Subtotal"
+      }
+    },
+    {
+      "id": "op27",
+      "op": "setFieldReadOnly",
+      "motivo": "El subtotal lo calcula la fórmula",
+      "args": {
+        "entity": "LineaPedido",
+        "field": "subtotal",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op28",
+      "op": "createEntity",
+      "motivo": "Entradas de mercadería y mermas",
+      "args": {
+        "name": "MovimientoBodega",
+        "table": "movimiento_bodega",
+        "label": "Movimiento de bodega",
+        "labelPlural": "Movimientos de bodega"
+      }
+    },
+    {
+      "id": "op29",
+      "op": "addField",
+      "motivo": "Si el movimiento suma o resta stock",
+      "args": {
+        "entity": "MovimientoBodega",
+        "name": "tipo",
+        "column": "tipo",
+        "type": "enum",
+        "label": "Tipo"
+      }
+    },
+    {
+      "id": "op30",
+      "op": "addEnumValue",
+      "motivo": "Llega mercadería: suma",
+      "args": {
+        "entity": "MovimientoBodega",
+        "field": "tipo",
+        "value": "entrada",
+        "label": "Entrada"
+      }
+    },
+    {
+      "id": "op31",
+      "op": "addEnumValue",
+      "motivo": "Se pierde o vence: resta",
+      "args": {
+        "entity": "MovimientoBodega",
+        "field": "tipo",
+        "value": "merma",
+        "label": "Merma"
+      }
+    },
+    {
+      "id": "op32",
+      "op": "addField",
+      "motivo": "Unidades que entran o salen",
+      "args": {
+        "entity": "MovimientoBodega",
+        "name": "cantidad",
+        "column": "cantidad",
+        "type": "decimal",
+        "nullable": false,
+        "default": "1",
+        "label": "Cantidad"
+      }
+    },
+    {
+      "id": "op33",
+      "op": "createRelation",
+      "motivo": "Cada pedido es de un cliente",
+      "args": {
+        "manyEntity": "Pedido",
+        "oneEntity": "Account",
+        "belongsToName": "cliente",
+        "hasManyName": "pedidos",
+        "fkColumn": "cliente_id"
+      }
+    },
+    {
+      "id": "op34",
+      "op": "createRelation",
+      "motivo": "Cada pedido sale de una sucursal",
+      "args": {
+        "manyEntity": "Pedido",
+        "oneEntity": "Sucursal",
+        "belongsToName": "sucursal",
+        "hasManyName": "pedidos",
+        "fkColumn": "sucursal_id"
+      }
+    },
+    {
+      "id": "op35",
+      "op": "createRelation",
+      "motivo": "Las líneas pertenecen a un pedido",
+      "args": {
+        "manyEntity": "LineaPedido",
+        "oneEntity": "Pedido",
+        "belongsToName": "pedido",
+        "hasManyName": "lineas",
+        "fkColumn": "pedido_id"
+      }
+    },
+    {
+      "id": "op36",
+      "op": "createRelation",
+      "motivo": "Cada línea apunta a un producto",
+      "args": {
+        "manyEntity": "LineaPedido",
+        "oneEntity": "Producto",
+        "belongsToName": "producto",
+        "hasManyName": "lineas",
+        "fkColumn": "producto_id"
+      }
+    },
+    {
+      "id": "op37",
+      "op": "createRelation",
+      "motivo": "Cada movimiento afecta a un producto",
+      "args": {
+        "manyEntity": "MovimientoBodega",
+        "oneEntity": "Producto",
+        "belongsToName": "producto",
+        "hasManyName": "movimientos",
+        "fkColumn": "producto_id"
+      }
+    },
+    {
+      "id": "op38",
+      "op": "setEntityFormula",
+      "motivo": "Congela el precio del producto, calcula el subtotal y nombra la línea",
+      "args": {
+        "entity": "LineaPedido",
+        "script": "precioUnitario: coalesce(precioUnitario, related('producto') ? related('producto')['precioConvertido'] : null)\nsubtotal: round(coalesce(cantidad, 0) * coalesce(precioUnitario, 0), 2)\nname: related('producto') ? related('producto')['name'] ~ ' x ' ~ coalesce(cantidad, 0) : null"
+      }
+    },
+    {
+      "id": "op39",
+      "op": "setFieldDefaultExpression",
+      "motivo": "El pedido nuevo parte con la sucursal que administra quien lo registra",
+      "args": {
+        "entity": "Pedido",
+        "field": "sucursalId",
+        "expression": "lookup('Sucursal', {assignedUserId: currentUser()})"
+      }
+    },
+    {
+      "id": "op40",
+      "op": "addAutomationRule",
+      "motivo": "Al confirmar, cada línea descuenta su cantidad del stock",
+      "args": {
+        "entity": "Pedido",
+        "name": "Pedido confirmado rebaja stock",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "confirmado"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          }
+        ],
+        "actions": [
+          {
+            "type": "forEachRelated",
+            "relation": "lineas",
+            "actions": [
+              {
+                "type": "adjustField",
+                "relation": "producto",
+                "field": "stock",
+                "by": "-cantidad"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op41",
+      "op": "addAutomationRule",
+      "motivo": "Si se anula un pedido que ya había descontado stock, se devuelve",
+      "args": {
+        "entity": "Pedido",
+        "name": "Pedido cancelado devuelve stock",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "cancelado"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          },
+          {
+            "field": "estado",
+            "operator": "was",
+            "value": "confirmado"
+          }
+        ],
+        "actions": [
+          {
+            "type": "forEachRelated",
+            "relation": "lineas",
+            "actions": [
+              {
+                "type": "adjustField",
+                "relation": "producto",
+                "field": "stock",
+                "by": "cantidad"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op42",
+      "op": "addAutomationRule",
+      "motivo": "Cada línea nueva o modificada mueve el total del pedido por la diferencia",
+      "args": {
+        "entity": "LineaPedido",
+        "name": "Línea suma al total del pedido",
+        "event": "afterCreateOrUpdate",
+        "executionMode": "atomic",
+        "conditions": [],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "pedido",
+            "field": "total",
+            "by": "subtotal - coalesce(previous('subtotal'), 0)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op43",
+      "op": "addAutomationRule",
+      "motivo": "Una línea borrada resta su subtotal del total",
+      "args": {
+        "entity": "LineaPedido",
+        "name": "Línea borrada resta del total",
+        "event": "afterDelete",
+        "executionMode": "atomic",
+        "conditions": [],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "pedido",
+            "field": "total",
+            "by": "-subtotal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op44",
+      "op": "addAutomationRule",
+      "motivo": "Un pedido despachado ya no se edita ni se borra",
+      "args": {
+        "entity": "Pedido",
+        "name": "Pedido despachado se bloquea",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "despachado"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          }
+        ],
+        "actions": [
+          {
+            "type": "lockRecord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op45",
+      "op": "addAutomationRule",
+      "motivo": "Una entrada suma y una merma resta, sobre el stock del producto",
+      "args": {
+        "entity": "MovimientoBodega",
+        "name": "Movimiento ajusta stock",
+        "event": "afterCreate",
+        "executionMode": "atomic",
+        "conditions": [],
+        "actions": [
+          {
+            "type": "adjustField",
+            "relation": "producto",
+            "field": "stock",
+            "by": "tipo == 'entrada' ? cantidad : -cantidad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op46",
+      "op": "addAutomationRule",
+      "motivo": "Un descuento sobre 10% queda en espera y ofrece Aceptar / Rechazar a quien aprueba",
+      "args": {
+        "entity": "Pedido",
+        "name": "Descuento mayor a 10% pide aprobación",
+        "event": "afterCreateOrUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "operator": "formula",
+            "expression": "descuentoPorcentaje > 10"
+          },
+          {
+            "field": "accionesDescuento",
+            "operator": "empty"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "answerBy": {
+              "usersFormula": "lookup('Parameter', {code: 'aprobador_descuentos'}, 'value')"
+            },
+            "set": [
+              {
+                "field": "accionesDescuento",
+                "value": [
+                  "accept",
+                  "reject"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "accionesDescuento.accept.value",
+                "formula": "descuentoPorcentaje"
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "accionesDescuento.accept.label",
+                "value": "Aceptar"
+              },
+              {
+                "field": "accionesDescuento.reject.label",
+                "value": "Rechazar"
+              },
+              {
+                "field": "accionesDescuento.accept.color",
+                "value": "#2fb344"
+              },
+              {
+                "field": "accionesDescuento.reject.color",
+                "value": "#d63939"
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "accionesDescuento.accept.title",
+                "formula": "'Descuento solicitado: ' ~ descuentoPorcentaje ~ '%'"
+              }
+            ]
+          },
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "descuentoPorcentaje",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op47",
+      "op": "addAutomationRule",
+      "motivo": "Si quien aprueba acepta, el descuento pedido se aplica al pedido",
+      "args": {
+        "entity": "Pedido",
+        "name": "Descuento aceptado se aplica",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "accionesDescuento",
+            "operator": "changed"
+          },
+          {
+            "operator": "formula",
+            "expression": "chosenAction(accionesDescuento) == 'accept'"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "descuentoPorcentaje",
+                "formula": "actionCell(accionesDescuento, 'accept', 'value')"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op48",
+      "op": "setFieldDependencies",
+      "motivo": "El motivo aparece solo al cancelar, y con el pedido ya confirmado no se tocan sus líneas",
+      "args": {
+        "entity": "Pedido",
+        "rules": [
+          {
+            "field": "motivoCancelacion",
+            "effect": "visible",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "cancelado"
+            ]
+          },
+          {
+            "field": "motivoCancelacion",
+            "effect": "required",
+            "whenField": "estado",
+            "operator": "equals",
+            "values": [
+              "cancelado"
+            ]
+          },
+          {
+            "field": "lineas",
+            "effect": "readonly",
+            "whenField": "estado",
+            "operator": "in",
+            "values": [
+              "confirmado",
+              "despachado",
+              "cancelado"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op49",
+      "op": "definePrintTemplate",
+      "motivo": "Comprobante del pedido para entregar al cliente",
+      "args": {
+        "entity": "Pedido",
+        "name": "Comprobante de pedido",
+        "paperSize": "A4",
+        "orientation": "portrait",
+        "header": "<h2>Pedido {{ registro.name }}</h2><p>Sucursal: {{ registro.sucursal.name|default('—') }}</p>",
+        "body": "<p><strong>Cliente:</strong> {{ registro.cliente.name|default('—') }}</p><table width=\"100%\" border=\"1\" cellspacing=\"0\" cellpadding=\"4\"><tr><th align=\"left\">Producto</th><th align=\"right\">Cantidad</th><th align=\"right\">Precio</th><th align=\"right\">Subtotal</th></tr>{% for l in registro.lineas %}<tr><td>{{ l.producto.name }}</td><td align=\"right\">{{ l.cantidad|number(2) }}</td><td align=\"right\">{{ l.precioUnitario|money(0, '$') }}</td><td align=\"right\">{{ l.subtotal|money(0, '$') }}</td></tr>{% endfor %}</table>{% set neto = registro.total - (registro.total * registro.descuentoPorcentaje / 100) %}<p>Total bruto: {{ registro.total|money(0, '$') }}</p><p>Descuento: {{ registro.descuentoPorcentaje|number(1) }}%</p><p><strong>Total a pagar: {{ neto|money(0, '$') }}</strong></p>",
+        "footer": "Página <span class=\"xp-page-number\"></span> de <span class=\"xp-page-count\"></span>",
+        "fileName": "pedido-{{ registro.name }}"
+      }
+    },
+    {
+      "id": "op50",
+      "op": "defineReport",
+      "motivo": "Ventas confirmadas por mes, con desglose por sucursal",
+      "args": {
+        "entity": "Pedido",
+        "name": "Distribuidora: ventas por mes",
+        "chart": "bar",
+        "measures": [
+          {
+            "alias": "ventas",
+            "function": "sum",
+            "field": "total"
+          }
+        ],
+        "groupBy": "createdAt",
+        "groupGranularity": "month",
+        "filters": {
+          "estado": [
+            "confirmado",
+            "despachado"
+          ]
+        },
+        "format": "currency",
+        "levels": [
+          {
+            "field": "sucursalId"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op51",
+      "op": "defineReport",
+      "motivo": "Cuántos pedidos hay en cada estado",
+      "args": {
+        "entity": "Pedido",
+        "name": "Distribuidora: pedidos por estado",
+        "chart": "pie",
+        "measures": [
+          {
+            "alias": "pedidos",
+            "function": "count"
+          }
+        ],
+        "groupBy": "estado"
+      }
+    },
+    {
+      "id": "op52",
+      "op": "defineDashboard",
+      "motivo": "Vista comercial de la distribuidora",
+      "args": {
+        "name": "Distribuidora: comercial",
+        "panels": [
+          {
+            "report": "Distribuidora: ventas por mes",
+            "width": 8,
+            "drillDown": true
+          },
+          {
+            "report": "Distribuidora: pedidos por estado",
+            "width": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "op53",
+      "op": "placeReport",
+      "motivo": "Pedidos por estado de un cliente, dentro de su ficha",
+      "args": {
+        "report": "Distribuidora: pedidos por estado",
+        "entity": "Account",
+        "destination": "rightOfDetail"
+      }
+    },
+    {
+      "id": "op54",
+      "op": "placeReport",
+      "motivo": "Pedidos por estado sobre el listado de pedidos",
+      "args": {
+        "report": "Distribuidora: pedidos por estado",
+        "entity": "Pedido",
+        "destination": "aboveList"
+      }
+    },
+    {
+      "id": "op55",
+      "op": "setListColumns",
+      "motivo": "Qué se ve en el listado de pedidos",
+      "args": {
+        "entity": "Pedido",
+        "columns": [
+          "name",
+          "clienteId",
+          "estado",
+          "total"
+        ],
+        "widths": {
+          "name": "30%"
+        }
+      }
+    },
+    {
+      "id": "op56",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Producto dentro del menú del módulo",
+      "args": {
+        "entity": "Producto"
+      }
+    },
+    {
+      "id": "op57",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Pedido dentro del menú del módulo",
+      "args": {
+        "entity": "Pedido"
+      }
+    },
+    {
+      "id": "op58",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Sucursal dentro del menú del módulo",
+      "args": {
+        "entity": "Sucursal"
+      }
+    },
+    {
+      "id": "op59",
+      "op": "addEntityToModule",
+      "motivo": "Dejar LineaPedido dentro del menú del módulo",
+      "args": {
+        "entity": "LineaPedido"
+      }
+    },
+    {
+      "id": "op60",
+      "op": "addEntityToModule",
+      "motivo": "Dejar MovimientoBodega dentro del menú del módulo",
+      "args": {
+        "entity": "MovimientoBodega"
+      }
+    }
+  ],
+  "supuestos": [
+    "El precio de cada producto se guarda en su moneda y se convierte a la moneda base del sistema; la línea del pedido congela ese precio al crearse.",
+    "El stock se lleva por producto, sin separarlo por sucursal.",
+    "Los clientes son registros de Account.",
+    "Crear en Parameter el registro aprobador_descuentos con el id del usuario que autoriza los descuentos de más de 10%.",
+    "El tablero lo ve solo el administrador; después se asigna a los roles que corresponda.",
+    "Los permisos por rol (quién vende, quién confirma, quién ve el stock) se configuran a mano en la matriz de permisos."
+  ],
+  "noSoportado": [
+    {
+      "requerimiento": "Emitir factura electrónica ante la autoridad tributaria del país",
+      "alternativa": "Comprobante interno en PDF; la factura se emite en el sistema tributario y se anota su folio en el pedido."
+    },
+    {
+      "requerimiento": "Avisar por correo o WhatsApp cuando un producto baja de su stock mínimo",
+      "alternativa": "Ordenar el listado de productos por stock y revisarlo cada día."
+    },
+    {
+      "requerimiento": "Impedir confirmar un pedido si alguna línea supera el stock disponible",
+      "alternativa": "Revisar el stock del producto antes de confirmar; el stock puede quedar negativo y se ve en el listado."
+    },
+    {
+      "requerimiento": "Stock separado por sucursal",
+      "alternativa": "Un registro de existencias por producto y sucursal, ajustado a mano."
+    }
+  ]
+}

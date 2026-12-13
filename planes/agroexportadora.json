@@ -1,0 +1,857 @@
+{
+  "version": 1,
+  "resumen": "Agroexportadora con trazabilidad de la fruta: productores y sus certificaciones, lotes con descarte, rendimiento y valor en dólares, embarques con packing list en PDF, y una regla que impide dejar listo un lote de un productor con certificación vencida.",
+  "modulo": {
+    "nombre": "Agroexportación",
+    "icono": "leaf"
+  },
+  "operaciones": [
+    {
+      "id": "op1",
+      "op": "createEntity",
+      "motivo": "Los productores que entregan fruta",
+      "args": {
+        "name": "Productor",
+        "table": "productor",
+        "label": "Productor",
+        "labelPlural": "Productores"
+      }
+    },
+    {
+      "id": "op2",
+      "op": "addField",
+      "motivo": "Zona donde está el campo",
+      "args": {
+        "entity": "Productor",
+        "name": "region",
+        "column": "region",
+        "type": "string",
+        "label": "Región"
+      }
+    },
+    {
+      "id": "op3",
+      "op": "addField",
+      "motivo": "Cuántas certificaciones del productor están vencidas",
+      "args": {
+        "entity": "Productor",
+        "name": "certificacionesVencidas",
+        "column": "certificaciones_vencidas",
+        "type": "int",
+        "nullable": false,
+        "default": "0",
+        "label": "Certificaciones vencidas"
+      }
+    },
+    {
+      "id": "op4",
+      "op": "setFieldReadOnly",
+      "motivo": "Lo mueve la regla diaria de vencimientos",
+      "args": {
+        "entity": "Productor",
+        "field": "certificacionesVencidas",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op5",
+      "op": "createEntity",
+      "motivo": "Cada certificación que respalda a un productor",
+      "args": {
+        "name": "Certificacion",
+        "table": "certificacion",
+        "label": "Certificación",
+        "labelPlural": "Certificaciones"
+      }
+    },
+    {
+      "id": "op6",
+      "op": "addField",
+      "motivo": "Tipo de certificación",
+      "args": {
+        "entity": "Certificacion",
+        "name": "tipo",
+        "column": "tipo",
+        "type": "enum",
+        "label": "Tipo"
+      }
+    },
+    {
+      "id": "op7",
+      "op": "addEnumValue",
+      "motivo": "Buenas prácticas agrícolas",
+      "args": {
+        "entity": "Certificacion",
+        "field": "tipo",
+        "value": "globalgap",
+        "label": "GlobalG.A.P."
+      }
+    },
+    {
+      "id": "op8",
+      "op": "addEnumValue",
+      "motivo": "Producción orgánica",
+      "args": {
+        "entity": "Certificacion",
+        "field": "tipo",
+        "value": "organico",
+        "label": "Orgánico"
+      }
+    },
+    {
+      "id": "op9",
+      "op": "addField",
+      "motivo": "Hasta cuándo vale la certificación",
+      "args": {
+        "entity": "Certificacion",
+        "name": "vencimiento",
+        "column": "vencimiento",
+        "type": "date",
+        "label": "Vencimiento"
+      }
+    },
+    {
+      "id": "op10",
+      "op": "addField",
+      "motivo": "La marca la pone la regla diaria cuando pasa la fecha",
+      "args": {
+        "entity": "Certificacion",
+        "name": "vencida",
+        "column": "vencida",
+        "type": "bool",
+        "nullable": false,
+        "default": "0",
+        "label": "Vencida"
+      }
+    },
+    {
+      "id": "op11",
+      "op": "setFieldReadOnly",
+      "motivo": "Nadie la marca a mano",
+      "args": {
+        "entity": "Certificacion",
+        "field": "vencida",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op12",
+      "op": "createEntity",
+      "motivo": "Cada partida de fruta que se recibe de un productor",
+      "args": {
+        "name": "Lote",
+        "table": "lote",
+        "label": "Lote",
+        "labelPlural": "Lotes"
+      }
+    },
+    {
+      "id": "op13",
+      "op": "addField",
+      "motivo": "Qué fruta es",
+      "args": {
+        "entity": "Lote",
+        "name": "especie",
+        "column": "especie",
+        "type": "enum",
+        "label": "Especie"
+      }
+    },
+    {
+      "id": "op14",
+      "op": "addEnumValue",
+      "motivo": "Primera especie",
+      "args": {
+        "entity": "Lote",
+        "field": "especie",
+        "value": "uva",
+        "label": "Uva de mesa"
+      }
+    },
+    {
+      "id": "op15",
+      "op": "addEnumValue",
+      "motivo": "Segunda especie",
+      "args": {
+        "entity": "Lote",
+        "field": "especie",
+        "value": "palta",
+        "label": "Palta"
+      }
+    },
+    {
+      "id": "op16",
+      "op": "addEnumValue",
+      "motivo": "Tercera especie",
+      "args": {
+        "entity": "Lote",
+        "field": "especie",
+        "value": "cereza",
+        "label": "Cereza"
+      }
+    },
+    {
+      "id": "op17",
+      "op": "addField",
+      "motivo": "Kilos que llegan a la planta",
+      "args": {
+        "entity": "Lote",
+        "name": "kilosRecibidos",
+        "column": "kilos_recibidos",
+        "type": "decimal",
+        "label": "Kilos recibidos"
+      }
+    },
+    {
+      "id": "op18",
+      "op": "addField",
+      "motivo": "Kilos que se descartan en la selección",
+      "args": {
+        "entity": "Lote",
+        "name": "kilosDescarte",
+        "column": "kilos_descarte",
+        "type": "decimal",
+        "nullable": false,
+        "default": "0",
+        "label": "Kilos de descarte"
+      }
+    },
+    {
+      "id": "op19",
+      "op": "addField",
+      "motivo": "Kilos exportables, calculados",
+      "args": {
+        "entity": "Lote",
+        "name": "kilosNetos",
+        "column": "kilos_netos",
+        "type": "decimal",
+        "label": "Kilos netos"
+      }
+    },
+    {
+      "id": "op20",
+      "op": "setFieldReadOnly",
+      "motivo": "Lo calcula la fórmula",
+      "args": {
+        "entity": "Lote",
+        "field": "kilosNetos",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op21",
+      "op": "addField",
+      "motivo": "Código de trazabilidad armado con el productor, la especie y la fecha",
+      "args": {
+        "entity": "Lote",
+        "name": "codigoLote",
+        "column": "codigo_lote",
+        "type": "string",
+        "label": "Código de lote"
+      }
+    },
+    {
+      "id": "op22",
+      "op": "addCurrencyField",
+      "motivo": "Precio por kilo en dólares u otra moneda, con su valor en la moneda base",
+      "args": {
+        "entity": "Lote",
+        "baseName": "precioPorKg",
+        "baseColumn": "precio_por_kg",
+        "label": "Precio por kilo"
+      }
+    },
+    {
+      "id": "op23",
+      "op": "addField",
+      "motivo": "Valor del lote en moneda base, calculado",
+      "args": {
+        "entity": "Lote",
+        "name": "valorTotal",
+        "column": "valor_total",
+        "type": "decimal",
+        "label": "Valor del lote"
+      }
+    },
+    {
+      "id": "op24",
+      "op": "setFieldReadOnly",
+      "motivo": "Lo calcula la fórmula",
+      "args": {
+        "entity": "Lote",
+        "field": "valorTotal",
+        "readOnly": true
+      }
+    },
+    {
+      "id": "op25",
+      "op": "addField",
+      "motivo": "Etapa del lote",
+      "args": {
+        "entity": "Lote",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op26",
+      "op": "addEnumValue",
+      "motivo": "Fruta recién recibida",
+      "args": {
+        "entity": "Lote",
+        "field": "estado",
+        "value": "recibido",
+        "label": "Recibido"
+      }
+    },
+    {
+      "id": "op27",
+      "op": "addEnumValue",
+      "motivo": "Seleccionado y embalado, listo para un embarque",
+      "args": {
+        "entity": "Lote",
+        "field": "estado",
+        "value": "listo",
+        "label": "Listo para embarque"
+      }
+    },
+    {
+      "id": "op28",
+      "op": "addEnumValue",
+      "motivo": "Ya salió en un embarque",
+      "args": {
+        "entity": "Lote",
+        "field": "estado",
+        "value": "embarcado",
+        "label": "Embarcado"
+      }
+    },
+    {
+      "id": "op29",
+      "op": "setFieldRequired",
+      "motivo": "Todo lote parte como recibido",
+      "args": {
+        "entity": "Lote",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "recibido"
+      }
+    },
+    {
+      "id": "op30",
+      "op": "createEntity",
+      "motivo": "Cada contenedor o envío al extranjero",
+      "args": {
+        "name": "Embarque",
+        "table": "embarque",
+        "label": "Embarque",
+        "labelPlural": "Embarques"
+      }
+    },
+    {
+      "id": "op31",
+      "op": "addField",
+      "motivo": "País o mercado de destino",
+      "args": {
+        "entity": "Embarque",
+        "name": "destino",
+        "column": "destino",
+        "type": "enum",
+        "label": "Destino"
+      }
+    },
+    {
+      "id": "op32",
+      "op": "addEnumValue",
+      "motivo": "Primer destino",
+      "args": {
+        "entity": "Embarque",
+        "field": "destino",
+        "value": "asia",
+        "label": "Asia"
+      }
+    },
+    {
+      "id": "op33",
+      "op": "addEnumValue",
+      "motivo": "Segundo destino",
+      "args": {
+        "entity": "Embarque",
+        "field": "destino",
+        "value": "norteamerica",
+        "label": "Norteamérica"
+      }
+    },
+    {
+      "id": "op34",
+      "op": "addEnumValue",
+      "motivo": "Tercer destino",
+      "args": {
+        "entity": "Embarque",
+        "field": "destino",
+        "value": "europa",
+        "label": "Europa"
+      }
+    },
+    {
+      "id": "op35",
+      "op": "addField",
+      "motivo": "En qué etapa está el envío",
+      "args": {
+        "entity": "Embarque",
+        "name": "estado",
+        "column": "estado",
+        "type": "enum",
+        "label": "Estado"
+      }
+    },
+    {
+      "id": "op36",
+      "op": "addEnumValue",
+      "motivo": "Se están sumando lotes",
+      "args": {
+        "entity": "Embarque",
+        "field": "estado",
+        "value": "armando",
+        "label": "Armando"
+      }
+    },
+    {
+      "id": "op37",
+      "op": "addEnumValue",
+      "motivo": "Ya salió del puerto: se bloquea",
+      "args": {
+        "entity": "Embarque",
+        "field": "estado",
+        "value": "despachado",
+        "label": "Despachado"
+      }
+    },
+    {
+      "id": "op38",
+      "op": "addEnumValue",
+      "motivo": "Llegó al cliente",
+      "args": {
+        "entity": "Embarque",
+        "field": "estado",
+        "value": "entregado",
+        "label": "Entregado"
+      }
+    },
+    {
+      "id": "op39",
+      "op": "setFieldRequired",
+      "motivo": "Todo embarque parte armándose",
+      "args": {
+        "entity": "Embarque",
+        "field": "estado",
+        "required": true,
+        "requiredDefault": "armando"
+      }
+    },
+    {
+      "id": "op40",
+      "op": "addField",
+      "motivo": "Día en que sale el contenedor",
+      "args": {
+        "entity": "Embarque",
+        "name": "fechaSalida",
+        "column": "fecha_salida",
+        "type": "date",
+        "label": "Fecha de salida"
+      }
+    },
+    {
+      "id": "op41",
+      "op": "createRelation",
+      "motivo": "Cada certificación es de un productor",
+      "args": {
+        "manyEntity": "Certificacion",
+        "oneEntity": "Productor",
+        "belongsToName": "productor",
+        "hasManyName": "certificaciones",
+        "fkColumn": "productor_id"
+      }
+    },
+    {
+      "id": "op42",
+      "op": "createRelation",
+      "motivo": "Cada lote viene de un productor",
+      "args": {
+        "manyEntity": "Lote",
+        "oneEntity": "Productor",
+        "belongsToName": "productor",
+        "hasManyName": "lotes",
+        "fkColumn": "productor_id"
+      }
+    },
+    {
+      "id": "op43",
+      "op": "createRelation",
+      "motivo": "Cada lote sale en un embarque",
+      "args": {
+        "manyEntity": "Lote",
+        "oneEntity": "Embarque",
+        "belongsToName": "embarque",
+        "hasManyName": "lotes",
+        "fkColumn": "embarque_id"
+      }
+    },
+    {
+      "id": "op44",
+      "op": "createRelation",
+      "motivo": "Cada embarque va a un cliente importador (Account)",
+      "args": {
+        "manyEntity": "Embarque",
+        "oneEntity": "Account",
+        "belongsToName": "cliente",
+        "hasManyName": "embarques",
+        "fkColumn": "cliente_id"
+      }
+    },
+    {
+      "id": "op45",
+      "op": "setEntityFormula",
+      "motivo": "Convierte el precio, calcula kilos netos y valor, y arma el código de trazabilidad",
+      "args": {
+        "entity": "Lote",
+        "script": "precioPorKgConvertido: related(\"precioPorKgMonedaId\") ? precioPorKg * related(\"precioPorKgMonedaId\")['tasaConversion'] : null\nkilosNetos: coalesce(kilosRecibidos, 0) - coalesce(kilosDescarte, 0)\nvalorTotal: round(coalesce(precioPorKgConvertido, 0) * kilosNetos, 2)\ncodigoLote: coalesce(codigoLote, upper(left(alnum(related('productor') ? related('productor')['name'] : 'XXX'), 3)) ~ '-' ~ upper(left(especie, 3)) ~ '-' ~ replace(substr(now(), 0, 10), '-', ''))"
+      }
+    },
+    {
+      "id": "op46",
+      "op": "addAutomationRule",
+      "motivo": "Cada madrugada marca las certificaciones cuya fecha ya pasó y lo cuenta en el productor",
+      "args": {
+        "entity": "Certificacion",
+        "name": "Certificación vencida",
+        "event": "scheduled",
+        "schedule": "0 5 * * *",
+        "repeatPolicy": "once",
+        "executionMode": "eventual",
+        "conditions": [
+          {
+            "field": "vencida",
+            "operator": "equals",
+            "value": false
+          },
+          {
+            "field": "vencimiento",
+            "operator": "notEmpty"
+          },
+          {
+            "operator": "formula",
+            "expression": "substr(now(), 0, 10) > vencimiento"
+          }
+        ],
+        "actions": [
+          {
+            "type": "updateRecord",
+            "set": [
+              {
+                "field": "vencida",
+                "value": true
+              }
+            ]
+          },
+          {
+            "type": "adjustField",
+            "relation": "productor",
+            "field": "certificacionesVencidas",
+            "by": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op47",
+      "op": "addAutomationRule",
+      "motivo": "No se deja listo para embarque un lote de un productor con certificación vencida",
+      "args": {
+        "entity": "Lote",
+        "name": "Lote listo exige certificaciones al día",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "listo"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          },
+          {
+            "operator": "formula",
+            "expression": "related('productor') ? related('productor')['certificacionesVencidas'] > 0 : false"
+          }
+        ],
+        "actions": [
+          {
+            "type": "reject",
+            "message": "El productor tiene certificaciones vencidas: renuévalas antes de dejar el lote listo para embarque."
+          }
+        ]
+      }
+    },
+    {
+      "id": "op48",
+      "op": "addAutomationRule",
+      "motivo": "Al despachar el embarque, todos sus lotes quedan embarcados y bloqueados",
+      "args": {
+        "entity": "Embarque",
+        "name": "Embarque despachado cierra sus lotes",
+        "event": "afterUpdate",
+        "executionMode": "atomic",
+        "conditions": [
+          {
+            "field": "estado",
+            "operator": "equals",
+            "value": "despachado"
+          },
+          {
+            "field": "estado",
+            "operator": "changed"
+          }
+        ],
+        "actions": [
+          {
+            "type": "forEachRelated",
+            "relation": "lotes",
+            "actions": [
+              {
+                "type": "updateRecord",
+                "set": [
+                  {
+                    "field": "estado",
+                    "value": "embarcado"
+                  }
+                ]
+              },
+              {
+                "type": "lockRecord"
+              }
+            ]
+          },
+          {
+            "type": "lockRecord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op49",
+      "op": "setFieldDependencies",
+      "motivo": "La fecha de salida es obligatoria al despachar, y un embarque despachado no admite más lotes",
+      "args": {
+        "entity": "Embarque",
+        "rules": [
+          {
+            "field": "fechaSalida",
+            "effect": "required",
+            "whenField": "estado",
+            "operator": "in",
+            "values": [
+              "despachado",
+              "entregado"
+            ]
+          },
+          {
+            "field": "lotes",
+            "effect": "readonly",
+            "whenField": "estado",
+            "operator": "in",
+            "values": [
+              "despachado",
+              "entregado"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "op50",
+      "op": "definePrintTemplate",
+      "motivo": "Packing list del embarque, en horizontal",
+      "args": {
+        "entity": "Embarque",
+        "name": "Packing list",
+        "paperSize": "A4",
+        "orientation": "landscape",
+        "header": "<h2>Packing list · {{ registro.name }}</h2><p>Cliente: {{ registro.cliente.name|default('—') }} · Destino: {{ registro.destino|default('—') }} · Salida: {{ registro.fechaSalida|fecha('d-m-Y') }}</p>",
+        "body": "<table width=\"100%\" border=\"1\" cellspacing=\"0\" cellpadding=\"4\"><tr><th align=\"left\">Código de lote</th><th align=\"left\">Productor</th><th align=\"left\">Especie</th><th align=\"right\">Kilos netos</th><th align=\"right\">Valor</th></tr>{% for l in registro.lotes %}<tr><td>{{ l.codigoLote }}</td><td>{{ l.productor.name }}</td><td>{{ l.especie }}</td><td align=\"right\">{{ l.kilosNetos|number(1) }}</td><td align=\"right\">{{ l.valorTotal|money(0, '$') }}</td></tr>{% endfor %}</table><p><strong>Total: {{ registro.lotes|sumBy('kilosNetos')|number(1) }} kg · {{ registro.lotes|sumBy('valorTotal')|money(0, '$') }}</strong></p>",
+        "footer": "Página <span class=\"xp-page-number\"></span> de <span class=\"xp-page-count\"></span>",
+        "fileName": "packing-list-{{ registro.name }}"
+      }
+    },
+    {
+      "id": "op51",
+      "op": "defineReport",
+      "motivo": "Kilos exportables por especie",
+      "args": {
+        "entity": "Lote",
+        "name": "Agroexportadora: kilos por especie",
+        "chart": "pie",
+        "measures": [
+          {
+            "alias": "kilos",
+            "function": "sum",
+            "field": "kilosNetos"
+          }
+        ],
+        "groupBy": "especie"
+      }
+    },
+    {
+      "id": "op52",
+      "op": "defineReport",
+      "motivo": "Valor de lo embarcado mes a mes, con desglose por especie",
+      "args": {
+        "entity": "Lote",
+        "name": "Agroexportadora: valor embarcado por mes",
+        "chart": "line",
+        "measures": [
+          {
+            "alias": "valor",
+            "function": "sum",
+            "field": "valorTotal"
+          }
+        ],
+        "groupBy": "createdAt",
+        "groupGranularity": "month",
+        "filters": {
+          "estado": "embarcado"
+        },
+        "format": "currency",
+        "levels": [
+          {
+            "field": "especie"
+          }
+        ]
+      }
+    },
+    {
+      "id": "op53",
+      "op": "defineReport",
+      "motivo": "Cuántas certificaciones están vencidas hoy",
+      "args": {
+        "entity": "Certificacion",
+        "name": "Agroexportadora: certificaciones vencidas",
+        "chart": "kpi",
+        "measures": [
+          {
+            "alias": "vencidas",
+            "function": "count"
+          }
+        ],
+        "filters": {
+          "vencida": true
+        }
+      }
+    },
+    {
+      "id": "op54",
+      "op": "defineDashboard",
+      "motivo": "Vista de operación de la temporada",
+      "args": {
+        "name": "Agroexportadora: operación",
+        "panels": [
+          {
+            "report": "Agroexportadora: kilos por especie",
+            "width": 5
+          },
+          {
+            "report": "Agroexportadora: certificaciones vencidas",
+            "width": 3
+          },
+          {
+            "report": "Agroexportadora: valor embarcado por mes",
+            "width": 12,
+            "drillDown": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "op55",
+      "op": "placeReport",
+      "motivo": "En cada embarque, los kilos por especie",
+      "args": {
+        "report": "Agroexportadora: kilos por especie",
+        "entity": "Embarque",
+        "destination": "rightOfDetail"
+      }
+    },
+    {
+      "id": "op56",
+      "op": "placeReport",
+      "motivo": "En cada productor, los kilos por especie que ha entregado",
+      "args": {
+        "report": "Agroexportadora: kilos por especie",
+        "entity": "Productor",
+        "destination": "rightOfDetail"
+      }
+    },
+    {
+      "id": "op57",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Productor dentro del menú del módulo",
+      "args": {
+        "entity": "Productor"
+      }
+    },
+    {
+      "id": "op58",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Certificacion dentro del menú del módulo",
+      "args": {
+        "entity": "Certificacion"
+      }
+    },
+    {
+      "id": "op59",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Lote dentro del menú del módulo",
+      "args": {
+        "entity": "Lote"
+      }
+    },
+    {
+      "id": "op60",
+      "op": "addEntityToModule",
+      "motivo": "Dejar Embarque dentro del menú del módulo",
+      "args": {
+        "entity": "Embarque"
+      }
+    }
+  ],
+  "supuestos": [
+    "Los productores son una entidad propia y los clientes importadores son registros de Account.",
+    "El precio por kilo se guarda en la moneda del contrato (por ejemplo dólares) y se convierte a la moneda base con la tasa cargada en Moneda; la tasa se actualiza a mano.",
+    "Un lote no pasa a \"Listo para embarque\" si su productor tiene alguna certificación vencida.",
+    "La regla de certificaciones corre cada madrugada a las 05:00 y requiere que el programador de reglas esté activo en el servidor.",
+    "El código de lote se arma una sola vez al guardar y no garantiza unicidad; se recomienda un lote por productor, especie y día.",
+    "El tablero lo ve solo el administrador; después se asigna a los roles que corresponda."
+  ],
+  "noSoportado": [
+    {
+      "requerimiento": "Avisar cuando una certificación está por vencer (por ejemplo, 30 días antes)",
+      "alternativa": "Ordenar el listado de certificaciones por fecha de vencimiento; la marca de vencida se pone el día en que pasa la fecha."
+    },
+    {
+      "requerimiento": "Adjuntar certificados, fotos y documentos de exportación",
+      "alternativa": "Campo de tipo enlace con la dirección del documento en la nube de la empresa."
+    },
+    {
+      "requerimiento": "Tipo de cambio automático desde una fuente oficial",
+      "alternativa": "Actualizar la tasa de conversión de cada moneda a mano en la entidad Moneda."
+    },
+    {
+      "requerimiento": "Trazabilidad con código QR o consulta pública por el cliente final",
+      "alternativa": "Imprimir el código de lote en el packing list."
+    }
+  ]
+}
