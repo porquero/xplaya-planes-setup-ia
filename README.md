@@ -8,7 +8,6 @@ Un **plan** es un archivo JSON con una lista ordenada de operaciones cerradas (c
 
 | Plan | Para quién | Qué muestra | Operaciones |
 |---|---|---|---|
-| [`carniceria`](planes/carniceria.json) | Negocio pequeño | El plan más simple: productos con categoría, stock y precio en moneda, y su proveedor | 14 |
 | [`distribuidora-mayorista`](planes/distribuidora-mayorista.json) | Distribución y venta mayorista | Stock que baja al confirmar un pedido y vuelve al anularlo, descuentos sobre 10% aprobados con botones, comprobante en PDF, tablero por sucursal | 60 |
 | [`constructora-obras`](planes/constructora-obras.json) | Construcción | Órdenes de compra con visto bueno de otra persona, gasto contra presupuesto, avance físico, obra cerrada que bloquea sus registros, alerta diaria de entregas atrasadas | 56 |
 | [`cooperativa-credito`](planes/cooperativa-credito.json) | Cooperativas y financieras | Solicitud que decide un comité con botones, crédito que nace al aprobar, cuota estimada por fórmula, mora diaria, consentimiento de datos con hora sellada | 60 |
